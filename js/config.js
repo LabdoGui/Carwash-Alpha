@@ -163,6 +163,14 @@ const COLORS = [
 ];
 const STATUSES = ['Aguardando', 'Iniciando', 'Em Lavagem', 'Com Problema', 'Concluído'];
 const STATUSES_ALL = STATUSES.concat(['Cancelado']);
+/* ===== BANCO NA NUVEM (Supabase) =====
+   Preencha as duas linhas abaixo (Supabase > Project Settings > API) para os dados serem compartilhados entre os aparelhos.
+   Vazias, o app funciona só com o localStorage, como antes. Use SÓ a chave pública (anon/publishable), nunca a service_role.
+   Com o Supabase ligado, colaboradores e admin entram com e-mail + senha criados no Supabase (e-mail = nome@STAFF_DOMAIN,
+   admin = admin@STAFF_DOMAIN) e as senhas abaixo (ADMIN_PASS, staffPass) deixam de valer. Passo a passo: docs/BANCO-DE-DADOS.md */
+const SUPABASE_URL = '', /* ex.: https://abcdefgh.supabase.co */
+  SUPABASE_KEY = '',
+  STAFF_DOMAIN = 'carwash.app';
 const ADMIN_PASS = 'Admin@2026';
 const STAFF = ['Eziel', 'Guilherme', 'Murilo', 'Eduarda', 'Lucas'],
   staffPass = n => n + '@2026';

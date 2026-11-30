@@ -1,7 +1,6 @@
 # Arquitetura do Carwash
 
-Este documento descreve **como o Carwash é feito hoje** (versão beta) e o que está planejado para os próximos passos.
-Tudo o que está marcado como *planejado* ainda **não está implementado**.
+Este documento descreve **como o Carwash é feito** (versão beta). O banco na nuvem (Supabase) já está no código, mas só liga quando as chaves são preenchidas.
 
 ## Resumo das tecnologias
 
@@ -10,8 +9,8 @@ Tudo o que está marcado como *planejado* ainda **não está implementado**.
 | Linguagens | HTML5, CSS3 e JavaScript (ES2015+) puro, sem TypeScript | Em uso |
 | Frameworks e build | Nenhum. Sem npm, sem bundler, sem etapa de compilação | Em uso |
 | Tipo de app | SPA (site de uma página) + PWA instalável no Android | Em uso |
-| Banco de dados | `localStorage` do navegador (chave `carwash.v1`) | Em uso |
-| Banco de dados na nuvem | Supabase (PostgreSQL gerenciado, plano gratuito) | **Planejado** |
+| Banco de dados (modo local) | `localStorage` do navegador (chave `carwash.v1`) | Em uso (padrão) |
+| Banco de dados (modo nuvem) | Supabase (PostgreSQL gerenciado, plano gratuito), via `js/banco-supabase.js` | Pronto, **desligado até preencher as chaves** em `js/config.js` |
 | Servidor próprio (back-end) | Não existe. Todas as regras rodam no navegador | Em uso |
 | Hospedagem | GitHub Pages (site estático) e cópia no Netlify | Em uso |
 | Offline | Service worker (`sw.js`), estratégia "rede primeiro, cache como reserva" | Em uso |
@@ -34,6 +33,7 @@ Tudo o que está marcado como *planejado* ainda **não está implementado**.
 │   Telas          Regras de negócio        Dados                                   │
 │   ─────          ─────────────────        ─────                                   │
 │   telas-cliente  regras-de-negocio        banco-local.js ──► localStorage         │
+│   telas-unidades validacoes               banco-supabase.js ─► Supabase (opcional)│
 │   telas-unidades validacoes               (variável D)       "carwash.v1"         │
 │   tela-colaborador pix, comprovante-pdf                                           │
 │   painel-admin*  exportar-excel           config.js (serviços, unidades, senhas)  │
@@ -47,7 +47,7 @@ Tudo o que está marcado como *planejado* ainda **não está implementado**.
   Internet: OpenStreetMap, Leaflet/Pannellum (cdnjs), Wikipédia/Commons, Street View
 ```
 
-Não há comunicação com servidor próprio: **os dados nunca saem do aparelho**.
+No modo local, não há comunicação com servidor: **os dados nunca saem do aparelho**. Com o Supabase ligado, `banco-supabase.js` envia as mudanças e traz as novidades (ver [BANCO-DE-DADOS.md](BANCO-DE-DADOS.md)); o resto do app continua falando só com `D`.
 
 ## Como o app funciona por dentro
 
@@ -77,17 +77,17 @@ A lista completa de arquivos de `js/`, com a função de cada um, está no [LEIA
 
 ## Segurança: o que existe e o que falta
 
-| Tema | Hoje | Limitação |
+| Tema | Modo local | Modo nuvem (Supabase) |
 |---|---|---|
-| Senha do cliente | Guardada como hash SHA-256 (e-mail + texto fixo + senha) | Sem sal aleatório por usuário e sem limite de tentativas |
-| Senhas de colaborador e admin | Escritas em `js/config.js` | Qualquer pessoa que abra o código as vê. Aceitável em protótipo, **não em produção** |
-| Cartão | Só bandeira e final (`cardBrand`, `cardLast4`) | O app não deve guardar número completo nem CVV |
-| Dados | Ficam só no aparelho | O admin só enxerga o que foi feito no mesmo aparelho |
+| Senha do cliente | Hash SHA-256 (e-mail + texto fixo + senha), sem sal por usuário | Supabase Auth (hash seguro, limite de tentativas) |
+| Colaborador e admin | Senhas escritas em `js/config.js`, visíveis a quem abrir o código | Usuários do Supabase, com papel em `profiles.role` |
+| Quem vê o quê | Tudo no aparelho | Regras de acesso por linha (RLS) no banco |
+| Cartão | Só bandeira e final | Só bandeira e final |
+| Chave no código | Não há | Só a chave pública (*anon*). A `service_role` nunca entra no repositório |
+| Pix | Simulado | O cliente ainda marca o pagamento; com Pix real, confirmar por webhook |
 
-## Próximos passos planejados
+## Próximos passos
 
-1. **Banco na nuvem com Supabase** (PostgreSQL), para o admin, os colaboradores e os clientes compartilharem os mesmos dados. O desenho das tabelas está em [BANCO-DE-DADOS.md](BANCO-DE-DADOS.md).
-2. **Login de verdade** com Supabase Auth, tirando as senhas de colaborador e admin de `config.js`, com regras de acesso por linha (RLS).
-3. **Pix real**, trocando a chave fictícia em `js/config.js` e confirmando o pagamento no servidor.
-
-Enquanto o item 1 não existir, o app continua funcionando só com `localStorage`.
+1. **Testar o Supabase com um projeto real** (passo a passo em [BANCO-DE-DADOS.md](BANCO-DE-DADOS.md)).
+2. **Pix real**, trocando a chave fictícia em `js/config.js` e confirmando o pagamento no servidor.
+3. **Notificações** quando o status da lavagem mudar (hoje o cliente vê ao abrir ou em até 10 segundos).

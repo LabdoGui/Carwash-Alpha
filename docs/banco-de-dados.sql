@@ -24,6 +24,7 @@ create table public.services (
 -- O login (e-mail e senha) fica em auth.users, gerenciado pelo Supabase Auth.
 create table public.profiles (
   id          uuid primary key references auth.users(id) on delete cascade,
+  email       text,
   role        text not null default 'cliente' check (role in ('cliente','colaborador','admin')),
   name        text not null,
   social_name text,
@@ -35,7 +36,7 @@ create table public.profiles (
 );
 
 create table public.vehicles (
-  id        uuid primary key default gen_random_uuid(),
+  id        text primary key,            -- gerado pelo app
   user_id   uuid not null references public.profiles(id) on delete cascade,
   category  text not null check (category in ('Carro','Moto')),
   subtype   text not null,               -- Sedan, Hatch, SUV, Custom, Esportiva
@@ -46,10 +47,10 @@ create table public.vehicles (
 
 -- ============ agendamentos ============
 create table public.bookings (
-  id          uuid primary key default gen_random_uuid(),
+  id          text primary key,          -- gerado pelo app
   code        text not null unique,      -- 'CW-XXXXX'
   user_id     uuid not null references public.profiles(id),
-  vehicle_id  uuid not null references public.vehicles(id),
+  vehicle_id  text not null references public.vehicles(id),
   service_id  text not null references public.services(id),
   unit_id     text not null references public.units(id),
   price       numeric(10,2) not null,    -- preço no momento da contratação
@@ -65,6 +66,7 @@ create table public.bookings (
   pay         text not null check (pay in ('pix','cartao','local')),
   paid        boolean not null default false,
   paid_at     timestamptz,
+  pix_txid    text,
   card_brand  text,
   card_last4  text check (card_last4 ~ '^[0-9]{4}$'),   -- nunca guardar número completo nem CVV
   created_at  timestamptz not null default now()
@@ -75,8 +77,8 @@ create unique index bookings_slot_unico
   on public.bookings (unit_id, date, time) where status <> 'Cancelado';
 
 create table public.booking_log (
-  id          bigint generated always as identity primary key,
-  booking_id  uuid not null references public.bookings(id) on delete cascade,
+  id          text primary key,          -- 'idDoAgendamento-instante'
+  booking_id  text not null references public.bookings(id) on delete cascade,
   status      text not null,
   at          timestamptz not null default now(),
   by          text not null,             -- 'Sistema', 'Cliente', 'Administrador' ou nome do colaborador
@@ -85,19 +87,19 @@ create table public.booking_log (
 
 -- Reserva temporária (15 minutos) enquanto o cliente paga
 create table public.holds (
-  id        uuid primary key default gen_random_uuid(),
+  id        text primary key,
   user_id   uuid not null references public.profiles(id) on delete cascade,
   unit_id   text not null references public.units(id),
   date      date not null,
   time      time not null,
   expires_at timestamptz not null
 );
-create unique index holds_slot_unico on public.holds (unit_id, date, time);
+create index holds_slot on public.holds (unit_id, date, time);  -- não é único: quem decide é o índice de bookings
 
 -- Reclamações, estornos, reagendamentos e Fale conosco
 create table public.requests (
-  id          uuid primary key default gen_random_uuid(),
-  booking_id  uuid references public.bookings(id) on delete set null,
+  id          text primary key,
+  booking_id  text references public.bookings(id) on delete set null,
   user_id     uuid not null references public.profiles(id),
   type        text not null,
   text        text,
@@ -125,6 +127,58 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin');
 $$;
 
+-- Cria o perfil quando alguém se cadastra (o app manda os dados em raw_user_meta_data).
+-- O papel é sempre 'cliente': colaborador e admin são promovidos por você, no SQL Editor (ver docs/BANCO-DE-DADOS.md).
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, email, role, name, social_name, use_social, phone, terms_at, terms_v)
+  values (
+    new.id, new.email, 'cliente',
+    coalesce(new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)),
+    new.raw_user_meta_data->>'social_name',
+    coalesce((new.raw_user_meta_data->>'use_social')::boolean, false),
+    new.raw_user_meta_data->>'phone',
+    nullif(new.raw_user_meta_data->>'terms_at', '')::timestamptz,
+    new.raw_user_meta_data->>'terms_v'
+  );
+  return new;
+end $$;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Cliente só pode mudar o que faz sentido para ele; preço, código, dono e andamento são da equipe.
+create or replace function public.bookings_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if public.is_staff() then return new; end if;
+  if new.user_id <> old.user_id or new.code <> old.code or new.service_id <> old.service_id
+     or new.vehicle_id <> old.vehicle_id or new.price <> old.price
+     or new.staff is distinct from old.staff or new.problem is distinct from old.problem
+     or new.arrived_at is distinct from old.arrived_at then
+    raise exception 'campo protegido';
+  end if;
+  if new.status is distinct from old.status and not (new.status = 'Cancelado' and old.status in ('Aguardando')) then
+    raise exception 'status protegido';
+  end if;
+  return new;
+end $$;
+create trigger bookings_guard before update on public.bookings
+  for each row execute function public.bookings_guard();
+
+-- Horários ocupados (de todos os clientes) sem expor quem reservou
+create or replace function public.taken_slots()
+returns table (unit_id text, date date, "time" time)
+language sql stable security definer set search_path = public as $$
+  select b.unit_id, b.date, b.time from public.bookings b
+   where b.status <> 'Cancelado' and b.date >= current_date
+  union
+  select h.unit_id, h.date, h.time from public.holds h
+   where h.expires_at > now() and h.user_id is distinct from auth.uid() and h.date >= current_date;
+$$;
+revoke all on function public.taken_slots() from public;
+grant execute on function public.taken_slots() to authenticated;
+
 -- Catálogo: todos leem
 create policy "units_leitura"    on public.units    for select using (true);
 create policy "services_leitura" on public.services for select using (true);
@@ -143,16 +197,16 @@ create policy "vehicles_dono"    on public.vehicles for all using (user_id = aut
 create policy "bookings_leitura"   on public.bookings for select using (user_id = auth.uid() or public.is_staff());
 create policy "bookings_cria"      on public.bookings for insert with check (user_id = auth.uid());
 create policy "bookings_equipe"    on public.bookings for update using (public.is_staff());
--- O cliente NÃO atualiza agendamentos direto (poderia marcar "paid = true" sozinho).
--- Cancelar, reagendar e confirmar Pix devem passar por funções (RPC) com security definer que validem cada caso.
+-- O cliente atualiza os próprios (cancelar, reagendar, pagamento), mas o gatilho bookings_guard limita o que muda.
+-- ATENÇÃO: "paid" ainda é marcado pelo app. Com Pix real, a confirmação deve vir do servidor (webhook do banco).
+create policy "bookings_cliente"   on public.bookings for update using (user_id = auth.uid()) with check (user_id = auth.uid());
 
 create policy "log_leitura" on public.booking_log for select
   using (public.is_staff() or exists (select 1 from public.bookings b where b.id = booking_id and b.user_id = auth.uid()));
 create policy "log_insere"  on public.booking_log for insert
   with check (public.is_staff() or exists (select 1 from public.bookings b where b.id = booking_id and b.user_id = auth.uid()));
 
--- Reservas: o cliente vê e gerencia as suas. Para mostrar horários ocupados a todos,
--- use uma função (RPC) que devolva só unidade, dia e hora, sem expor quem reservou.
+-- Reservas: o cliente vê e gerencia as suas. Os horários ocupados de todos vêm da função taken_slots().
 create policy "holds_dono" on public.holds for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 
 -- Solicitações: dono e equipe

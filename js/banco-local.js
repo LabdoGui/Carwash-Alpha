@@ -1,7 +1,8 @@
 /* Carwash — js/banco-local.js
    Onde os dados ficam guardados (localStorage do navegador) e o estado da tela atual. */
 'use strict';
-const KEY = 'carwash.v1';
+/* Com o Supabase ligado, o cache fica em outra chave para não misturar com os dados do modo local */
+const KEY = SUPABASE_URL && SUPABASE_KEY ? 'carwash.sb1' : 'carwash.v1';
 
 const emptyDB = () => ({ users: [], vehicles: [], bookings: [], cards: [], holds: [], requests: [] });
 function loadDB() {
@@ -16,6 +17,7 @@ function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify(D));
   } catch (e) {}
+  if (typeof sbSchedule === 'function') sbSchedule(); // com o Supabase ligado, envia a mudança para o servidor
 }
 
 const S = {

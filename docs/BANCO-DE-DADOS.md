@@ -1,8 +1,8 @@
 # Banco de dados do Carwash
 
-## Situação atual
+## Modo local (padrão)
 
-O app **não tem banco de dados em servidor**. Tudo é guardado no `localStorage` do navegador, na chave `carwash.v1`, como um único objeto JSON (variável `D`, em `js/banco-local.js`):
+Sem as chaves do Supabase, o app **não tem banco de dados em servidor**. Tudo é guardado no `localStorage` do navegador, na chave `carwash.v1`, como um único objeto JSON (variável `D`, em `js/banco-local.js`):
 
 ```js
 { users: [], vehicles: [], bookings: [], cards: [], holds: [], requests: [] }
@@ -15,6 +15,8 @@ Consequências:
 - o administrador só vê o que foi feito no mesmo aparelho.
 
 O botão "Carregar dados de demonstração" do painel admin preenche esse objeto com registros de exemplo (marcados com `demo`).
+
+Esse é o **modo local**, o padrão. O modo nuvem (Supabase) está descrito mais abaixo.
 
 ## Modelo de dados atual
 
@@ -68,42 +70,84 @@ Os campos abaixo foram lidos do código (`eventos.js`, `regras-de-negocio.js`, `
 
 Lista reservada para cartões de demonstração. Não guarda número completo.
 
-## Banco planejado: Supabase (PostgreSQL)
+## Banco na nuvem: Supabase (PostgreSQL)
 
-**Ainda não implementado.** É a próxima etapa, como já dizia o README. O Supabase tem plano gratuito e entrega PostgreSQL, login (Auth) e regras de acesso por linha (RLS), sem servidor próprio.
+O código já está no app (`js/banco-supabase.js`) e fica **desligado** até você preencher `SUPABASE_URL` e `SUPABASE_KEY` em `js/config.js`. Desligado, o app funciona só com o `localStorage`, como antes.
 
-O esquema proposto está em [banco-de-dados.sql](banco-de-dados.sql), pronto para colar no *SQL Editor* do Supabase. Resumo:
+> **Situação do teste:** a lógica de envio e recebimento foi testada contra um servidor simulado, e o SQL foi testado num PostgreSQL local (regras de acesso, conflito de horário, gatilhos). **Ainda não foi testado contra um projeto Supabase real**, porque isso precisa das suas chaves. Ao ligar, teste os passos da seção "Conferindo" e me avise se algo falhar.
+
+### Como ligar (uns 10 minutos)
+
+1. Crie uma conta e um projeto grátis em https://supabase.com.
+2. **SQL Editor** > cole todo o conteúdo de [banco-de-dados.sql](banco-de-dados.sql) > **Run**.
+3. Preencha as tabelas de apoio, uma vez (os mesmos dados de `SERVICES` e `UNIT_INFO` do `config.js`):
+   ```sql
+   insert into public.units (id, address, lat, lng, approx) values
+     ('FMU Liberdade', 'Av. da Liberdade, 899 — Liberdade', -23.56054, -46.63813, false);
+     -- ... uma linha para cada unidade de UNIT_INFO
+   insert into public.services (id, grp, name, price, descr, only_category) values
+     ('express', 'Lavagens', 'Lavagem Externa Rápida', 80, 'Lavagem externa rápida com secagem', null);
+     -- ... uma linha para cada serviço de SERVICES (couro e bancos: only_category = 'Carro')
+   ```
+4. **Authentication > Providers > Email**: desligue **Confirm email**. (Sem isso, o cadastro não devolve login na hora.)
+5. **Authentication > Users > Add user**: crie os usuários da equipe, marcando "Auto Confirm User":
+   - `admin@carwash.app`
+   - `eziel@carwash.app`, `guilherme@carwash.app`, `murilo@carwash.app`, `eduarda@carwash.app`, `lucas@carwash.app`
+
+   Use senhas fortes e **diferentes** das de demonstração. O domínio `carwash.app` é `STAFF_DOMAIN` em `config.js`; se mudar um, mude o outro.
+6. Promova a equipe (SQL Editor). O cadastro sempre cria `cliente`; só você muda o papel:
+   ```sql
+   update public.profiles set role = 'admin' where email = 'admin@carwash.app';
+   update public.profiles set role = 'colaborador'
+    where email in ('eziel@carwash.app','guilherme@carwash.app','murilo@carwash.app','eduarda@carwash.app','lucas@carwash.app');
+   ```
+7. **Project Settings > API**: copie a **Project URL** e a chave **anon/publishable** para `SUPABASE_URL` e `SUPABASE_KEY` em `js/config.js`. **Nunca** use a `service_role`.
+8. Publique de novo (commit + push). O service worker troca de versão sozinho (`carwash-v7`).
+
+### Conferindo
+
+- Cadastre um cliente, crie um veículo e um agendamento. Em **Table Editor**, confira `profiles`, `vehicles`, `bookings` e `booking_log`.
+- Em outro aparelho (ou aba anônima), cadastre outro cliente: o horário do primeiro deve aparecer ocupado, e os dados dele não.
+- Entre como administrador (senha criada no passo 5): o painel mostra os agendamentos dos dois. Mude um status como colaborador: o cliente recebe em até 10 segundos.
+
+### Como a sincronização funciona
+
+- O app continua lendo e gravando em `D` (cache no `localStorage`, chave `carwash.sb1`, separada da do modo local).
+- A cada gravação, `sbPush` envia **só o que mudou** (compara com o último estado conhecido do servidor). Linhas novas viram `POST`; alteradas, `PATCH`; veículos e reservas apagados, `DELETE`.
+- A cada 10 segundos, `sbPull` traz as novidades. O servidor vence, **menos** nas linhas que você mudou e ainda não enviou.
+- Sem internet, tudo continua funcionando no cache e é enviado quando a rede volta.
+- Horários ocupados por outros clientes vêm da função `taken_slots()` (só unidade, dia e hora, sem dados de pessoas).
+- Se duas pessoas pegarem o mesmo horário ao mesmo tempo, o índice único do banco aceita uma só: a outra recebe o aviso "Esse horário acabou de ser ocupado" e volta para escolher outro.
+
+### Modelo no PostgreSQL
 
 ```
 auth.users (Supabase Auth)
      │ 1
-     │
      ▼ 1
   profiles ──────────< vehicles
      │ 1                  │ 1
-     │                    │
      ▼ N                  ▼ N
   bookings >──────────────┘
-     │ 1            │ N  (serviços e unidades são tabelas de apoio)
      ├────────< booking_log      (histórico de status)
      └────────< requests         (reclamações, estornos, etc.)
 
-  units, services  ── tabelas de apoio (hoje ficam em config.js)
+  units, services  ── tabelas de apoio
   holds            ── reservas de 15 minutos
 ```
 
-Decisões do desenho:
+- **Horário nunca duplicado:** índice único parcial em `bookings (unit_id, date, time)` para agendamentos não cancelados.
+- **Login:** o Supabase Auth guarda a senha (com hash seguro). O app não guarda mais o `hash` no modo nuvem.
+- **Papéis:** `profiles.role` = `cliente`, `colaborador` ou `admin`. As senhas fixas de `config.js` (`ADMIN_PASS`, `staffPass`) **deixam de valer** com o Supabase ligado.
+- **Regras de acesso (RLS):** o cliente só vê os próprios dados; a equipe vê todos os agendamentos.
+- **Proteção dos agendamentos:** o gatilho `bookings_guard` impede o cliente de mudar preço, código, dono e andamento, e de concluir a própria lavagem.
+- **Cartão:** só `card_brand` e `card_last4`. Nunca número completo nem CVV.
 
-- **Horário nunca duplicado:** índice único parcial em `bookings (unit_id, date, time)` para agendamentos não cancelados, e em `holds (unit_id, date, time)`. Isso resolve no banco a disputa que hoje o app resolve só no navegador.
-- **Login:** a senha deixa de ser guardada pelo app (`hash`). Quem cuida disso passa a ser o Supabase Auth.
-- **Papéis:** `profiles.role` com `cliente`, `colaborador` ou `admin`. As senhas fixas de `config.js` deixam de existir.
-- **RLS:** o cliente só enxerga os próprios dados; colaborador e admin enxergam os agendamentos das unidades.
-- **Cartão:** só `card_brand` e `card_last4`, como hoje. Nunca número completo nem CVV.
+### Limitações conhecidas
 
-## Plano de migração (resumo)
-
-1. Criar o projeto no Supabase e rodar `docs/banco-de-dados.sql`.
-2. Criar uma camada de acesso aos dados no app (`js/banco-supabase.js`) com as mesmas funções que `banco-local.js` expõe hoje.
-3. Trocar o login por Supabase Auth e remover as senhas de `config.js`.
-4. Manter o `localStorage` como cache offline e para os dados de demonstração.
-5. Publicar só a chave pública (*anon key*) no código. A chave de serviço (*service role*) nunca vai para o repositório.
+- **Pix:** o cliente ainda marca o próprio pagamento (`paid`). Com Pix real, a confirmação precisa vir do banco por webhook.
+- **Reservas de 15 minutos** (`holds`) são só uma cortesia: quem decide é o índice único dos agendamentos.
+- **Dados de demonstração** só funcionam no modo local.
+- Os dados do modo local **não são migrados** para a nuvem: são outra chave do navegador.
+- O painel admin lê até 1.000 linhas por tabela (limite padrão do Supabase).
+- Os 5 colaboradores precisam existir como usuários no Supabase (passo 5).

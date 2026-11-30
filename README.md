@@ -35,7 +35,7 @@ Não precisa instalar nada. Baixe o repositório e abra o `index.html` no navega
 | Linguagens | HTML5, CSS3 e JavaScript puro (sem frameworks, sem build) |
 | Tipo de app | SPA + PWA instalável no Android, com modo offline (service worker) |
 | Banco de dados (hoje) | `localStorage` do navegador: os dados ficam no aparelho |
-| Banco de dados (planejado) | Supabase (PostgreSQL gratuito), ainda **não implementado** |
+| Banco de dados (nuvem) | Supabase (PostgreSQL gratuito), **opcional**: o código está pronto e liga ao preencher as chaves em `js/config.js` |
 | Servidor próprio | Não há: as regras rodam no navegador |
 | Hospedagem | GitHub Pages (e cópia no Netlify) |
 | Mapas e tour | Leaflet + OpenStreetMap, Pannellum e Street View |
@@ -62,6 +62,7 @@ css/estilo.css        todo o visual (modo claro e escuro)
 js/                   programação, um arquivo por assunto
   config.js           serviços, preços, unidades (endereço, mapa, fotos, 360°), horários, colaboradores, senhas e chave Pix
   banco-local.js      dados guardados no navegador (localStorage)
+  banco-supabase.js   banco na nuvem (Supabase), opcional: login e sincronização
   regras-de-negocio.js, telas-cliente.js, tela-colaborador.js,
   telas-unidades.js   escolha do local, "Nossas unidades" e página de cada unidade
   mapa-e-tour360.js   mapa (Leaflet + OpenStreetMap) e tour 360° (Pannellum)
@@ -74,7 +75,7 @@ LEIA-ME.txt           explicação completa da estrutura
 
 ## Observações
 
-- Os dados ficam no navegador de cada aparelho (localStorage). Para compartilhar entre celulares, o próximo passo é um banco de dados gratuito (ex.: Supabase).
+- Por padrão, os dados ficam no navegador de cada aparelho (localStorage). Para compartilhar entre celulares, ligue o Supabase seguindo [docs/BANCO-DE-DADOS.md](docs/BANCO-DE-DADOS.md).
 - O Pix está em modo demonstração (chave fictícia). Para usar uma chave real, edite `PIX_KEY`, `PIX_NAME` e `PIX_CITY` em `js/config.js`.
 - **Unidades:** endereço, posição no mapa, fotos e foto 360° de cada unidade ficam em `UNIT_INFO`, em `js/config.js`. Sem fotos próprias, o app mostra fotos de lugares conhecidos perto da unidade (Wikipédia/Wikimedia Commons); sem foto 360°, o tour usa o Google Street View do endereço. O mapa, as fotos e o tour precisam de internet; sem conexão, o app mostra um aviso e o resto continua funcionando.
 - O QR Code usa a biblioteca de código aberto de Kazuhiko Arase (licença MIT). O mapa usa a biblioteca Leaflet com o mapa público do OpenStreetMap, e o tour 360° usa o Pannellum; as duas são carregadas da internet só quando a tela de locais abre. Todo o resto foi escrito para o projeto.

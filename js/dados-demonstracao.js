@@ -12,6 +12,10 @@ function mulberry(a) {
   };
 }
 function seedDemo() {
+  if (typeof SB !== 'undefined' && SB.on) {
+    toast('Os dados de demonstração só funcionam no modo local (sem Supabase).');
+    return;
+  }
   clearDemo();
   const rnd = mulberry(20261009),
     pick = a => a[Math.floor(rnd() * a.length)],

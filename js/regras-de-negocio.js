@@ -6,7 +6,11 @@ const myVehicles = () => D.vehicles.filter(v => v.userId === (S.user && S.user.i
 const vehById = id => D.vehicles.find(v => v.id === id);
 const svcById = id => SERVICES.find(s => s.id === id);
 const userById = id => D.users.find(u => u.id === id);
+/* SB.taken: horários ocupados por outros clientes, vindos do servidor (só com o Supabase ligado) */
+const takenAt = (unit, date, time) =>
+  SB.on && SB.taken.some(x => x.unit === unit && x.date === date && x.time === time);
 const bookedAt = (unit, date, time) =>
+  takenAt(unit, date, time) ||
   D.bookings.some(b => b.unit === unit && b.date === date && b.time === time && b.status !== 'Cancelado');
 const heldAt = (unit, date, time) =>
   D.holds.some(

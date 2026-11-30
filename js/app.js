@@ -17,15 +17,17 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol))
 /* ============ início ============ */
 (function init() {
   try {
-    const id = localStorage.getItem('carwash.session');
+    sbInit();
+    const id = SB.on ? SB.ses && SB.ses.role === 'cliente' && SB.ses.uid : localStorage.getItem('carwash.session');
     const u = id && D.users.find(x => x.id === id);
     if (u) {
       S.user = u;
       S.screen = 'home';
     }
-    if (sessionStorage.getItem('carwash.admin') === '1') S.adminOk = true;
+    const sbRole = SB.on ? (SB.ses && SB.ses.role) || '' : null; // null = modo local
+    if (sessionStorage.getItem('carwash.admin') === '1' && (sbRole === null || sbRole === 'admin')) S.adminOk = true;
     const sn = sessionStorage.getItem('carwash.staff');
-    if (STAFF.includes(sn)) {
+    if (STAFF.includes(sn) && (sbRole === null || sbRole === 'colaborador' || sbRole === 'admin')) {
       S.staffOk = true;
       S.staffName = sn;
     }

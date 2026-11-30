@@ -14,6 +14,7 @@ const actions = {
   },
   logout: () => {
     releaseHold();
+    if (SB.on) sbEnd();
     S.resched = null;
     S.user = null;
     S.draft = { vehicleId: null, serviceId: null, unit: null, date: null, time: null };
@@ -41,6 +42,7 @@ const actions = {
     }
   },
   exitStaff: () => {
+    if (SB.on) sbEnd();
     S.staffOk = false;
     S.staffName = '';
     S.staff = { code: '', id: null, prob: false, ptxt: '' };
@@ -92,6 +94,7 @@ const actions = {
     }
   },
   exitAdmin: () => {
+    if (SB.on) sbEnd();
     S.adminOk = false;
     try {
       sessionStorage.removeItem('carwash.admin');
@@ -499,6 +502,18 @@ const forms = {
       failForm(f);
       return;
     }
+    if (SB.on) {
+      const r = await sbLogin(email, pw, true),
+        me = r.ok && D.users.find(x => x.id === r.ses.uid);
+      if (r.ok && !me) await sbEnd();
+      if (!me) {
+        setErr('password', r.ok ? 'Esta conta não é de cliente. Use o acesso da equipe.' : r.msg);
+        failForm(f);
+        return;
+      }
+      startSession(me);
+      return;
+    }
     const u = D.users.find(x => x.email === email && x.hash),
       h = await hashPw(email, pw);
     if (!u || u.hash !== h) {
@@ -557,6 +572,25 @@ const forms = {
     }
     if (!ok) {
       failForm(f);
+      return;
+    }
+    if (SB.on) {
+      const r = await sbRegister(email, pw, {
+        name,
+        social_name: social,
+        use_social: !!(social && useSocial),
+        phone: maskPhone(phone),
+        terms_at: new Date().toISOString(),
+        terms_v: TERMS_V
+      });
+      const me = r.ok && D.users.find(x => x.id === r.ses.uid);
+      if (!me) {
+        setErr(r.code === 'exists' ? 'email' : 'terms', r.ok ? 'Não foi possível criar o perfil. Tente de novo.' : r.msg);
+        failForm(f);
+        return;
+      }
+      S.terms = null;
+      startSession(me);
       return;
     }
     const u = {
@@ -632,11 +666,19 @@ const forms = {
     if (!v) {
       setErr('spass', 'Informe a senha.');
       ok = false;
-    } else if (ok && v !== staffPass(n)) {
+    } else if (ok && !SB.on && v !== staffPass(n)) {
       setErr('spass', 'Senha incorreta.');
       ok = false;
     }
     if (!ok) return;
+    if (SB.on) {
+      const r = await sbLogin(sbEmailStaff(n), v, false);
+      if (r.ok && !sbIsStaff()) await sbEnd();
+      if (!r.ok || !SB.ses) {
+        setErr('spass', r.ok ? 'Esta conta não é da equipe.' : r.msg === 'E-mail ou senha incorretos.' ? 'Senha incorreta.' : r.msg);
+        return;
+      }
+    }
     S.staffOk = true;
     S.staffName = n;
     try {
@@ -734,7 +776,15 @@ const forms = {
   async admin(f) {
     const v = f.apass.value;
     setErr('apass', '');
-    if (v === ADMIN_PASS) {
+    if (SB.on) {
+      const r = await sbLogin(sbEmailStaff('admin'), v, false);
+      if (r.ok && SB.ses.role !== 'admin') await sbEnd();
+      if (!r.ok || !SB.ses) {
+        setErr('apass', r.ok ? 'Esta conta não é de administrador.' : r.msg === 'E-mail ou senha incorretos.' ? 'Senha incorreta.' : r.msg);
+        return;
+      }
+    }
+    if (SB.on || v === ADMIN_PASS) {
       S.adminOk = true;
       try {
         sessionStorage.setItem('carwash.admin', '1');

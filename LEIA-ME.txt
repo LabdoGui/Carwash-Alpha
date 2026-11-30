@@ -30,6 +30,7 @@ carwash-site/
     logo-comprovante.js .... logotipo do comprovante em PDF (guardado como texto base64)
     config.js .............. CONFIGURAÇÕES: serviços e preços, unidades, horários, colaboradores, senhas, CHAVE PIX
     banco-local.js ......... onde os dados ficam guardados (localStorage) e o estado da tela
+    banco-supabase.js ...... banco na nuvem (Supabase): login e sincronização; só liga com as chaves em config.js
     validacoes.js .......... e-mail, senha forte, celular e placa Mercosul
     interface.js ........... campos, avisos, cabeçalho, etapas, botão Voltar, rodapé
     regras-de-negocio.js ... horários livres/ocupados, reserva de 15 min, criar agendamento, status, pagamentos
@@ -61,7 +62,8 @@ carwash-site/
 COMO FUNCIONA (resumo para a apresentação)
   - É um site de uma página só (SPA): o index.html fica fixo e o JavaScript troca o conteúdo da tela.
   - Os dados (cadastros, veículos, agendamentos, solicitações) ficam no navegador de quem usa (localStorage).
-    Por isso o admin vê só o que foi feito no mesmo aparelho. Próximo passo: banco gratuito (Supabase).
+    Por isso o admin vê só o que foi feito no mesmo aparelho. Para compartilhar entre aparelhos, o app já sabe
+    usar o banco gratuito Supabase: é só preencher SUPABASE_URL e SUPABASE_KEY em js/config.js (ver docs/BANCO-DE-DADOS.md).
   - A senha do cliente é guardada embaralhada (SHA-256), nunca em texto.
   - O Pix segue o padrão BR Code do Banco Central (com código de verificação CRC16).
   - O comprovante em PDF e as planilhas Excel são montados pelo próprio app, sem bibliotecas prontas.
