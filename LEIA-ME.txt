@@ -4,7 +4,7 @@ Feito com HTML, CSS e JavaScript puro (sem frameworks e sem servidor próprio).
 
 
 COMO VER O CÓDIGO
-  - No site publicado: abra  https://rococo-licorice-04fdcc.netlify.app/codigo-fonte.html
+  - No site publicado: abra  https://labdogui.github.io/Carwash-Alpha/codigo-fonte.html
     (também há o link "Ver o código-fonte do projeto" no rodapé da tela de login).
     A página mostra todas as pastas e abre cada arquivo com o código e o número das linhas.
   - No computador: descompacte o .zip e abra os arquivos com o VS Code ou o Bloco de Notas.

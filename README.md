@@ -7,9 +7,18 @@ Trabalho escolar feito com HTML, CSS e JavaScript puro: sem frameworks, sem serv
 
 ## Ver o site
 
-- **Site:** https://rococo-licorice-04fdcc.netlify.app
-- **Código-fonte comentado:** https://rococo-licorice-04fdcc.netlify.app/codigo-fonte.html (também há um link no rodapé da tela de login).
+- **Site (GitHub Pages):** https://labdogui.github.io/Carwash-Alpha/
+- **Código-fonte comentado:** https://labdogui.github.io/Carwash-Alpha/codigo-fonte.html (também há um link no rodapé da tela de login).
+- **Cópia alternativa (Netlify):** https://rococo-licorice-04fdcc.netlify.app
 - **Apresentação com todas as telas:** [docs/Carwash_Prototipo_Site_e_App.pdf](docs/Carwash_Prototipo_Site_e_App.pdf)
+
+### Instalar no Android
+
+Abra o site no Chrome do celular, toque nos três pontinhos e escolha **Instalar app** (ou **Adicionar à tela inicial**). Depois de aberto uma vez, o app funciona também sem internet, exceto mapa, fotos e tour 360°.
+
+### Rodar no computador
+
+Não precisa instalar nada. Baixe o repositório e abra o `index.html` no navegador. Para testar o app instalável (service worker), sirva a pasta por um servidor local, por exemplo `python3 -m http.server 8000` e abra http://localhost:8000.
 
 ## O que o app faz
 
