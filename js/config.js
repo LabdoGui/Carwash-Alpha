@@ -168,8 +168,8 @@ const STATUSES_ALL = STATUSES.concat(['Cancelado']);
    Vazias, o app funciona só com o localStorage, como antes. Use SÓ a chave pública (anon/publishable), nunca a service_role.
    Com o Supabase ligado, colaboradores e admin entram com e-mail + senha criados no Supabase (e-mail = nome@STAFF_DOMAIN,
    admin = admin@STAFF_DOMAIN) e as senhas abaixo (ADMIN_PASS, staffPass) deixam de valer. Passo a passo: docs/BANCO-DE-DADOS.md */
-const SUPABASE_URL = '', /* ex.: https://abcdefgh.supabase.co */
-  SUPABASE_KEY = '',
+const SUPABASE_URL = 'https://pyrjayhjxfbicireohfp.supabase.co', /* ex.: https://abcdefgh.supabase.co */
+  SUPABASE_KEY = 'sb_publishable_0dEGPuJ6mY0mlkTbK1feog_hLPeKDp3',
   STAFF_DOMAIN = 'carwash.app';
 const ADMIN_PASS = 'Admin@2026';
 const STAFF = ['Eziel', 'Guilherme', 'Murilo', 'Eduarda', 'Lucas'],
