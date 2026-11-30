@@ -74,7 +74,7 @@ Lista reservada para cartões de demonstração. Não guarda número completo.
 
 O código já está no app (`js/banco-supabase.js`) e fica **desligado** até você preencher `SUPABASE_URL` e `SUPABASE_KEY` em `js/config.js`. Desligado, o app funciona só com o `localStorage`, como antes.
 
-> **Situação do teste:** a lógica de envio e recebimento foi testada contra um servidor simulado, e o SQL foi testado num PostgreSQL local (regras de acesso, conflito de horário, gatilhos). **Ainda não foi testado contra um projeto Supabase real**, porque isso precisa das suas chaves. Ao ligar, teste os passos da seção "Conferindo" e me avise se algo falhar.
+> **Situação (30/11/2026):** **ligado** ao projeto Supabase "Carwash" (`https://pyrjayhjxfbicireohfp.supabase.co`). O esquema e os dados iniciais (9 unidades, 12 serviços) já foram aplicados, e as regras de acesso foram testadas no banco real: cliente só vê o que é seu, não conclui a própria lavagem e não vira admin; horário duplicado é recusado; colaborador vê e atualiza todos; visitante sem login só lê unidades e serviços. Faltam os passos 4 e 5 (Confirm email e usuários da equipe), que são feitos no painel do Supabase, e depois a promoção da equipe (passo 6).
 
 ### Como ligar (uns 10 minutos)
 
@@ -89,7 +89,7 @@ O código já está no app (`js/banco-supabase.js`) e fica **desligado** até vo
    Use senhas fortes e **diferentes** das de demonstração. O domínio `carwash.app` é `STAFF_DOMAIN` em `config.js`; se mudar um, mude o outro.
 6. Rode [supabase-dados-iniciais.sql](supabase-dados-iniciais.sql) (passo 3). O cadastro sempre cria `cliente`; esse arquivo é quem promove `admin@carwash.app` a admin e os outros a colaborador.
 7. **Project Settings > API**: copie a **Project URL** e a chave **anon/publishable** para `SUPABASE_URL` e `SUPABASE_KEY` em `js/config.js`. **Nunca** use a `service_role`.
-8. Publique de novo (commit + push). O service worker troca de versão sozinho (`carwash-v7`).
+8. Troque a versão do service worker em `sw.js` (ex.: `carwash-v8` para `carwash-v9`) e publique de novo (commit + push), para os celulares com o app instalado baixarem o `config.js` novo.
 
 ### Conferindo
 

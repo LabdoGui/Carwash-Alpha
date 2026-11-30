@@ -1,7 +1,7 @@
 // Carwash — sw.js (service worker)
 // Guarda os arquivos do app no celular para ele abrir mesmo sem internet.
 // Troque a versão (V) sempre que publicar uma atualização.
-const V = 'carwash-v7';
+const V = 'carwash-v8';
 const FILES = [
   './',
   './index.html',

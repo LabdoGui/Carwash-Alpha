@@ -1,6 +1,6 @@
--- Carwash: esquema PROPOSTO para o Supabase (PostgreSQL).
--- Ainda não está em uso: o app atual guarda tudo no localStorage. Ver docs/BANCO-DE-DADOS.md.
--- Como usar: Supabase > SQL Editor > cole este arquivo e execute.
+-- Carwash: esquema do banco no Supabase (PostgreSQL).
+-- Em uso desde 30/11/2026 no projeto "Carwash" (pyrjayhjxfbicireohfp). Ver docs/BANCO-DE-DADOS.md.
+-- Como usar num projeto novo: Supabase > SQL Editor > cole este arquivo e execute.
 
 -- ============ tabelas de apoio ============
 create table public.units (
@@ -213,3 +213,15 @@ create policy "holds_dono" on public.holds for all using (user_id = auth.uid()) 
 create policy "requests_leitura" on public.requests for select using (user_id = auth.uid() or public.is_staff());
 create policy "requests_cria"    on public.requests for insert with check (user_id = auth.uid());
 create policy "requests_equipe"  on public.requests for update using (public.is_staff());
+
+-- ============ funções internas fora da API pública ============
+-- O Supabase libera EXECUTE para anon e authenticated por padrão. Gatilhos disparam sem precisar dessa permissão;
+-- as funções usadas pelas regras de acesso e pelo app ficam só para quem está logado.
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.bookings_guard()  from public, anon, authenticated;
+revoke execute on function public.is_staff()    from public, anon;
+revoke execute on function public.is_admin()    from public, anon;
+revoke execute on function public.taken_slots() from public, anon;
+grant  execute on function public.is_staff()    to authenticated;
+grant  execute on function public.is_admin()    to authenticated;
+grant  execute on function public.taken_slots() to authenticated;
