@@ -585,8 +585,14 @@ const forms = {
       });
       const me = r.ok && D.users.find(x => x.id === r.ses.uid);
       if (!me) {
-        setErr(r.code === 'exists' ? 'email' : 'terms', r.ok ? 'Não foi possível criar o perfil. Tente de novo.' : r.msg);
+        const msg = r.ok ? 'Não foi possível criar o perfil. Tente de novo.' : r.msg;
+        if (r.code === 'exists') setErr('email', msg);
         failForm(f);
+        if (r.code !== 'exists') {
+          // erro do servidor: a mensagem vai no aviso do formulário, sem culpar nenhum campo
+          const box = $('.formerr', f);
+          if (box) box.textContent = msg;
+        }
         return;
       }
       S.terms = null;
