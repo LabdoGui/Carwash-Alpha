@@ -80,27 +80,14 @@ O código já está no app (`js/banco-supabase.js`) e fica **desligado** até vo
 
 1. Crie uma conta e um projeto grátis em https://supabase.com.
 2. **SQL Editor** > cole todo o conteúdo de [banco-de-dados.sql](banco-de-dados.sql) > **Run**.
-3. Preencha as tabelas de apoio, uma vez (os mesmos dados de `SERVICES` e `UNIT_INFO` do `config.js`):
-   ```sql
-   insert into public.units (id, address, lat, lng, approx) values
-     ('FMU Liberdade', 'Av. da Liberdade, 899 — Liberdade', -23.56054, -46.63813, false);
-     -- ... uma linha para cada unidade de UNIT_INFO
-   insert into public.services (id, grp, name, price, descr, only_category) values
-     ('express', 'Lavagens', 'Lavagem Externa Rápida', 80, 'Lavagem externa rápida com secagem', null);
-     -- ... uma linha para cada serviço de SERVICES (couro e bancos: only_category = 'Carro')
-   ```
+3. Cadastre as unidades e os serviços: depois do passo 5, cole [supabase-dados-iniciais.sql](supabase-dados-iniciais.sql) no SQL Editor e rode. Ele já traz as 9 unidades e os 12 serviços do `config.js` (pode rodar mais de uma vez). O arquivo também promove a equipe (passo 6), então rode-o **depois** de criar os usuários.
 4. **Authentication > Providers > Email**: desligue **Confirm email**. (Sem isso, o cadastro não devolve login na hora.)
 5. **Authentication > Users > Add user**: crie os usuários da equipe, marcando "Auto Confirm User":
    - `admin@carwash.app`
    - `eziel@carwash.app`, `guilherme@carwash.app`, `murilo@carwash.app`, `eduarda@carwash.app`, `lucas@carwash.app`
 
    Use senhas fortes e **diferentes** das de demonstração. O domínio `carwash.app` é `STAFF_DOMAIN` em `config.js`; se mudar um, mude o outro.
-6. Promova a equipe (SQL Editor). O cadastro sempre cria `cliente`; só você muda o papel:
-   ```sql
-   update public.profiles set role = 'admin' where email = 'admin@carwash.app';
-   update public.profiles set role = 'colaborador'
-    where email in ('eziel@carwash.app','guilherme@carwash.app','murilo@carwash.app','eduarda@carwash.app','lucas@carwash.app');
-   ```
+6. Rode [supabase-dados-iniciais.sql](supabase-dados-iniciais.sql) (passo 3). O cadastro sempre cria `cliente`; esse arquivo é quem promove `admin@carwash.app` a admin e os outros a colaborador.
 7. **Project Settings > API**: copie a **Project URL** e a chave **anon/publishable** para `SUPABASE_URL` e `SUPABASE_KEY` em `js/config.js`. **Nunca** use a `service_role`.
 8. Publique de novo (commit + push). O service worker troca de versão sozinho (`carwash-v7`).
 
