@@ -60,6 +60,14 @@ No modo local, não há comunicação com servidor: **os dados nunca saem do apa
 5. **Conflito de horário.** Ao escolher o horário, o app cria uma reserva temporária (`holds`) de 15 minutos. O horário some para os outros clientes enquanto a pessoa paga. `createBooking` confere de novo antes de gravar.
 6. **Ciclo de status da lavagem:** `Aguardando → Iniciando → Em Lavagem → Concluído`, com `Com Problema` e `Cancelado` como desvios. Cada mudança entra no histórico (`log`) do agendamento.
 
+## App Flutter (segundo cliente do mesmo banco)
+
+A pasta `flutter_app/` tem uma segunda versão do app, em Flutter/Dart. Ela **não tem back-end próprio**: fala direto com o
+Supabase (PostgreSQL + Auth), como o site. As regras de segurança ficam no banco (RLS e gatilhos de
+`docs/banco-de-dados.sql`), por isso o site e o app valem as mesmas regras. Camadas: `data/` (acesso ao Supabase, atrás de
+uma interface que os testes trocam por um banco em memória), `state/` (login, dados, rascunho), `features/` (telas).
+Detalhes em [flutter_app/README.md](../flutter_app/README.md).
+
 ## Organização das pastas
 
 ```

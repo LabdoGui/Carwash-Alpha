@@ -33,7 +33,7 @@ Não precisa instalar nada. Baixe o repositório e abra o `index.html` no navega
 | Item | O que usamos |
 |---|---|
 | Linguagens | HTML5, CSS3 e JavaScript puro (sem frameworks, sem build) |
-| Tipo de app | SPA + PWA instalável no Android, com modo offline (service worker) |
+| Tipo de app | SPA + PWA instalável no Android, com modo offline (service worker); e app Flutter em `flutter_app/` |
 | Banco de dados (hoje) | `localStorage` do navegador: os dados ficam no aparelho |
 | Banco de dados (nuvem) | Supabase (PostgreSQL gratuito), **opcional**: o código está pronto e liga ao preencher as chaves em `js/config.js` |
 | Servidor próprio | Não há: as regras rodam no navegador |
@@ -41,6 +41,10 @@ Não precisa instalar nada. Baixe o repositório e abra o `index.html` no navega
 | Mapas e tour | Leaflet + OpenStreetMap, Pannellum e Street View |
 
 Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md) e [docs/BANCO-DE-DADOS.md](docs/BANCO-DE-DADOS.md). O esquema SQL proposto para o Supabase está em [docs/banco-de-dados.sql](docs/banco-de-dados.sql).
+
+## App Flutter
+
+Além do site (PWA), existe uma versão em **Flutter** na pasta [`flutter_app/`](flutter_app/), que usa o **mesmo banco Supabase** do site: o que o cliente agenda no app aparece no painel do admin do site, e vice-versa. Veja o que já tem, como rodar e como gerar o APK em [flutter_app/README.md](flutter_app/README.md). O APK é gerado pelo GitHub (aba Actions → Artifacts).
 
 ## Senhas de demonstração
 
