@@ -240,23 +240,34 @@ async function sbRest(method, path, body, rpc) {
 }
 
 /* entra com e-mail e senha. persistent: clientes ficam logados; equipe só até fechar a aba. */
+/* texto para o usuário conforme o erro: não chama de "sem conexão" o que é outro problema */
+function sbMsg(e) {
+  if (e.code === 'email_not_confirmed') return 'Seu e-mail ainda não foi confirmado. Abra a mensagem de confirmação ou peça ao administrador para liberar a conta.';
+  if (e.code === 'invalid_credentials' || e.status === 400 || e.status === 401) return 'E-mail ou senha incorretos.';
+  if (e.code === 'over_email_send_rate_limit') return 'O limite de e-mails de cadastro foi atingido. Espere alguns minutos e tente de novo.';
+  if (e.status === 429) return 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.';
+  if (e.status) return 'O servidor respondeu com erro ' + e.status + (e.code ? ' (' + e.code + ')' : '') + '. Tente de novo em instantes.';
+  return 'Sem conexão com o servidor. Tente de novo.';
+}
 async function sbLogin(email, pw, persistent) {
   try {
     const j = await sbAuth('token?grant_type=password', { email, password: pw });
     return await sbStart(sbMakeSes(j, persistent));
   } catch (e) {
-    return { ok: false, msg: e.status === 400 || e.status === 401 ? 'E-mail ou senha incorretos.' : 'Sem conexão com o servidor. Tente de novo.' };
+    return { ok: false, msg: sbMsg(e) };
   }
 }
 async function sbRegister(email, pw, meta) {
   try {
     const j = await sbAuth('signup', { email, password: pw, data: meta });
-    if (!j.access_token)
-      return { ok: false, msg: 'O servidor pediu confirmação de e-mail. Desligue "Confirm email" no Supabase (Authentication > Providers > Email).' };
+    if (!j.access_token) {
+      console.warn('Carwash: o Supabase pediu confirmação de e-mail. Desligue "Confirm email" em Authentication > Providers > Email.');
+      return { ok: false, msg: 'Enviamos um e-mail para confirmar o cadastro. Abra a mensagem, confirme e depois entre.' };
+    }
     return await sbStart(sbMakeSes(j, true));
   } catch (e) {
-    if (e.code === 'user_already_exists' || e.status === 422) return { ok: false, code: 'exists', msg: 'Este e-mail já está cadastrado. Tente entrar.' };
-    return { ok: false, msg: 'Sem conexão com o servidor. Tente de novo.' };
+    if (e.code === 'user_already_exists') return { ok: false, code: 'exists', msg: 'Este e-mail já está cadastrado. Tente entrar.' };
+    return { ok: false, msg: sbMsg(e) };
   }
 }
 async function sbStart(ses) {
@@ -274,9 +285,10 @@ async function sbStart(ses) {
     ses.role = (me[0] && me[0].role) || 'cliente';
     sbStoreSes(ses);
     await sbPull(true);
+    if (SB.err) throw SB.err;
   } catch (e) {
     sbStoreSes(null);
-    return { ok: false, msg: 'Sem conexão com o servidor. Tente de novo.' };
+    return { ok: false, msg: sbMsg(e).replace(/^E-mail ou senha incorretos\.$/, 'Não foi possível carregar seus dados. Tente de novo.') };
   }
   return { ok: true, ses };
 }
@@ -304,6 +316,7 @@ const sbOwned = (spec, row, uid) => spec.owner(row) === uid;
 async function sbPull(force) {
   if (!SB.on || !SB.ses || SB.pulling || (SB.busy && !force)) return false;
   SB.pulling = true;
+  SB.err = null;
   try {
     const staff = sbIsStaff(),
       uid = SB.ses.uid,
@@ -363,6 +376,7 @@ async function sbPull(force) {
     sbSaveSnap();
     return JSON.stringify([D, SB.taken]) !== before;
   } catch (e) {
+    SB.err = e;
     return false;
   } finally {
     SB.pulling = false;
