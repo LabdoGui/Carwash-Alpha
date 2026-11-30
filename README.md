@@ -28,6 +28,20 @@ Não precisa instalar nada. Baixe o repositório e abra o `index.html` no navega
 | Colaborador | Entra escolhendo o nome, busca a lavagem pelo código e atualiza o andamento (Iniciando, Em Lavagem, Com Problema, Concluído) |
 | Administrador | Indicadores do dia, pátio em tempo real, agendamentos, clientes, colaboradores, solicitações, lucros e agendamentos por unidade, problemas por mês e por unidade, formas de pagamento e exportação para Excel (.xlsx) |
 
+## Tecnologias e arquitetura
+
+| Item | O que usamos |
+|---|---|
+| Linguagens | HTML5, CSS3 e JavaScript puro (sem frameworks, sem build) |
+| Tipo de app | SPA + PWA instalável no Android, com modo offline (service worker) |
+| Banco de dados (hoje) | `localStorage` do navegador: os dados ficam no aparelho |
+| Banco de dados (planejado) | Supabase (PostgreSQL gratuito), ainda **não implementado** |
+| Servidor próprio | Não há: as regras rodam no navegador |
+| Hospedagem | GitHub Pages (e cópia no Netlify) |
+| Mapas e tour | Leaflet + OpenStreetMap, Pannellum e Street View |
+
+Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md) e [docs/BANCO-DE-DADOS.md](docs/BANCO-DE-DADOS.md). O esquema SQL proposto para o Supabase está em [docs/banco-de-dados.sql](docs/banco-de-dados.sql).
+
 ## Senhas de demonstração
 
 | Acesso | Senha |
@@ -54,7 +68,7 @@ js/                   programação, um arquivo por assunto
   painel-admin.js, painel-admin-telas.js, exportar-excel.js,
   pix.js, comprovante-pdf.js, eventos.js, navegacao.js, app.js ...
 img/ icons/ logo/     logotipo e ícones
-docs/                 apresentação em PDF
+docs/                 apresentação em PDF, arquitetura e banco de dados
 LEIA-ME.txt           explicação completa da estrutura
 ```
 
