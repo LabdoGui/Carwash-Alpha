@@ -4,6 +4,8 @@ import 'package:carwash/banco_supabase.dart';
 import 'package:carwash/dados_demonstracao.dart';
 import 'package:carwash/main.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -53,5 +55,38 @@ void main() {
     await tester.pump();
     expect(S.screen, 'home');
     expect(find.text('Olá, Cliente!'), findsOneWidget);
+  });
+
+  testWidgets('cadastro recusado pelo servidor: erro no aviso do formulário, não nas regras', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
+    SB.on = true;
+    addTearDown(() => SB.on = false);
+    sbHttp = MockClient((req) async => http.Response('{"msg":"falhou"}', 500));
+    D = loadDB();
+    S
+      ..user = null
+      ..screen = 'register'
+      ..terms = null;
+    tester.view.physicalSize = const Size(390 * 3, 2400 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const CarwashApp());
+    await tester.pump();
+    final campos = find.byType(TextField);
+    await tester.enterText(campos.at(0), 'Maria da Silva');
+    await tester.enterText(campos.at(2), 'maria@gmail.com');
+    await tester.enterText(campos.at(3), '11987654321');
+    await tester.enterText(campos.at(4), 'Senha@123');
+    await tester.tap(find.text('Concordo'));
+    await tester.pump();
+    await tester.tap(find.text('Criar conta').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.textContaining('O servidor respondeu com erro 500'), findsOneWidget);
+    expect(find.textContaining('Leia as regras'), findsNothing);
+    expect(find.textContaining('Sem concordar'), findsNothing);
+    expect(find.textContaining('Corrija'), findsNothing); // antes, o aviso culpava "Regras e política de uso"
+    expect(S.screen, 'register');
   });
 }
