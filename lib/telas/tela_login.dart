@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../banco_local.dart';
 import '../banco_supabase.dart';
+import '../config.dart';
 import '../eventos.dart';
 import '../icones.dart';
 import '../instalar.dart';
@@ -39,12 +40,21 @@ class _TelaLoginState extends State<TelaLogin> {
 
   void _falha() => setState(() => _formErr = msgErroForm(_erros, {'email': 'E-mail', 'password': 'Senha'}));
 
+  /// Preenche o e-mail e a senha da conta de demonstração e entra.
+  Future<void> _entrarDemo() {
+    _email.text = demoEmail;
+    _pw.text = demoSenha;
+    _erros.clear();
+    _formErr = '';
+    return _entrar();
+  }
+
   Future<void> _entrar() async {
     final email = _email.text.trim().toLowerCase(), pw = _pw.text;
     _erros.clear();
     if (email.isEmpty) {
       _erros['email'] = 'Informe seu e-mail.';
-    } else if (!emailRe.hasMatch(email)) {
+    } else if (!emailLoginRe.hasMatch(email)) {
       _erros['email'] = 'Use um e-mail @gmail ou @outlook.';
     }
     if (pw.isEmpty) _erros['password'] = 'Informe sua senha.';
@@ -176,6 +186,11 @@ class _TelaLoginState extends State<TelaLogin> {
           ),
         ),
         Botao.outline('Criar Conta', onTap: () => go('register')),
+        // atalho para apresentar o app: entra com a conta de cliente de demonstração
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Center(child: LinkBtn('Usar a conta de demonstração', fontSize: 14, onTap: _ocupado ? null : _entrarDemo)),
+        ),
         if (podeInstalar())
           Padding(
             padding: const EdgeInsets.only(top: 14),

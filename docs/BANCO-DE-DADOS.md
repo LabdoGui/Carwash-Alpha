@@ -75,6 +75,8 @@ Lista reservada para cartões de demonstração. Não guarda número completo.
 O código está em `lib/banco_supabase.dart` e liga quando `supabaseUrl` e `supabaseKey` estão preenchidos em `lib/config.dart` (já estão, com o projeto "Carwash"). Para compilar sem a nuvem: `--dart-define=SUPABASE_URL=`. Também dá para trocar o projeto na compilação, sem mexer no código: `--dart-define=SUPABASE_URL=... --dart-define=SUPABASE_KEY=...`.
 
 > **Situação (30/11/2026):** **ligado** ao projeto Supabase "Carwash" (`https://pyrjayhjxfbicireohfp.supabase.co`). O esquema e os dados iniciais (9 unidades, 12 serviços) já foram aplicados, e as regras de acesso foram testadas no banco real: cliente só vê o que é seu, não conclui a própria lavagem e não vira admin; horário duplicado é recusado; colaborador vê e atualiza todos; visitante sem login só lê unidades e serviços. Faltam os passos 4 e 5 (Confirm email e usuários da equipe), que são feitos no painel do Supabase, e depois a promoção da equipe (passo 6).
+>
+> **Atualização (01/12/2026):** a conta de cliente de demonstração `demo@carwash.app` (senha `Demo@2026`, com um carro) foi criada com [supabase-conta-demo.sql](supabase-conta-demo.sql). Os usuários da equipe (admin e colaboradores) **ainda não existem** no Supabase: sem eles, os botões Admin e Colaborador do site publicado não entram. O **Confirm email** ainda está ligado: quem se cadastra recebe um e-mail e só entra depois de confirmar.
 
 ### Como ligar (uns 10 minutos)
 

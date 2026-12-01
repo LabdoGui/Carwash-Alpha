@@ -7,6 +7,7 @@ import 'modelos.dart';
 import 'navegacao.dart';
 import 'telas/tela_cadastro.dart' show termsV;
 import 'utilidades.dart';
+import 'validacoes.dart';
 
 /// Gerador de números "aleatórios" sempre igual (mesma semente = mesmos dados).
 double Function() mulberry(int seed) {
@@ -36,6 +37,33 @@ String _slug(String n) {
     b.write(i >= 0 ? para[i] : ch);
   }
   return b.toString().replaceAll(RegExp(r'\s+'), '.');
+}
+
+/// E-mail dos clientes de exemplo: ana.lima.demo@gmail.com, camila.rocha.demo@outlook.com...
+String _emailExemplo(String nome, int i) => '${_slug(nome)}.demo@${i % 3 == 2 ? 'outlook.com' : 'gmail.com'}';
+
+/// Cria a conta de cliente de demonstração no modo só local (no Supabase ela já existe).
+void garantirContaDemo() {
+  if (SB.on || D.users.any((u) => u.email == demoEmail)) return;
+  final now = agora();
+  D.users.add(
+    Usuario(
+      id: 'conta-demo',
+      name: demoNome,
+      email: demoEmail,
+      phone: demoCelular,
+      hash: hashPw(demoEmail, demoSenha),
+      termsAt: now,
+      termsV: termsV,
+      createdAt: now,
+    ),
+  );
+  if (!D.vehicles.any((v) => v.id == 'demo-carro' || v.plate == 'DEM2A26')) {
+    D.vehicles.add(
+      Veiculo(id: 'demo-carro', userId: 'conta-demo', cat: 'Carro', sub: 'Hatch', model: 'Onix', color: 'Prata', plate: 'DEM2A26'),
+    );
+  }
+  save();
 }
 
 bool seedDemo() {
@@ -69,7 +97,8 @@ bool seedDemo() {
         useSocial: social[i] != null,
         termsAt: now - (10 + i) * 86400000,
         termsV: termsV,
-        email: '${_slug(names[i])}.demo@${i % 3 == 2 ? 'outlook.com' : 'gmail.com'}',
+        email: _emailExemplo(names[i], i),
+        hash: hashPw(_emailExemplo(names[i], i), demoSenhaExemplos), // dá para entrar com eles (senha Demo@2026)
         phone: '(11) 9${8000 + i * 137}-${1000 + i * 311}',
         createdAt: now - (10 + i) * 86400000,
         demo: true,
