@@ -2,23 +2,52 @@
 
 **Qualidade e Brilho Impecável para o seu Veículo**
 
-Site e aplicativo Android (PWA) para agendar lavagem de carros e motos nas unidades FMU de São Paulo.
-Trabalho escolar feito com HTML, CSS e JavaScript puro: sem frameworks, sem servidor próprio e sem custo.
+Aplicativo Android e site para agendar lavagem de carros e motos nas unidades FMU de São Paulo.
+Trabalho escolar feito em **Flutter** (linguagem Dart): o mesmo código gera o app Android e o site.
+O visual, as telas e as regras são os mesmos da primeira versão (HTML, CSS e JavaScript), que continua no histórico do Git.
 
-## Ver o site
+## Ver o app
 
-- **Site (GitHub Pages):** https://labdogui.github.io/Carwash-Alpha/
-- **Código-fonte comentado:** https://labdogui.github.io/Carwash-Alpha/codigo-fonte.html (também há um link no rodapé da tela de login).
-- **Cópia alternativa (Netlify):** https://rococo-licorice-04fdcc.netlify.app
+- **Site (GitHub Pages):** https://labdogui.github.io/Carwash-Alpha/ (publicado sozinho pelo GitHub Actions a cada envio no branch `main`)
+- **APK do Android:** aba **Actions** do GitHub > última execução do *Flutter* > arquivo **carwash-android** (baixe, descompacte e instale o `app-release.apk`)
+- **Código-fonte:** este repositório (há um link no rodapé da tela de login)
 - **Apresentação com todas as telas:** [docs/Carwash_Prototipo_Site_e_App.pdf](docs/Carwash_Prototipo_Site_e_App.pdf)
 
 ### Instalar no Android
 
-Abra o site no Chrome do celular, toque nos três pontinhos e escolha **Instalar app** (ou **Adicionar à tela inicial**). Depois de aberto uma vez, o app funciona também sem internet, exceto mapa, fotos e tour 360°.
+- **App nativo:** baixe o APK (acima) no celular e abra. O Android pede para permitir "instalar apps desta fonte".
+- **Pelo site:** abra o site no Chrome do celular e toque em **Instalar aplicativo no celular** (ou nos três pontinhos > **Instalar app**). Depois de aberto uma vez, funciona também sem internet, exceto mapa, fotos e tour 360°.
 
-### Rodar no computador
+## Rodar no computador
 
-Não precisa instalar nada. Baixe o repositório e abra o `index.html` no navegador. Para testar o app instalável (service worker), sirva a pasta por um servidor local, por exemplo `python3 -m http.server 8000` e abra http://localhost:8000.
+1. Instale o Flutter (versão 3.50 ou mais nova): https://docs.flutter.dev/get-started/install
+2. No terminal, dentro da pasta do projeto:
+
+```bash
+flutter pub get
+```
+
+```bash
+flutter run -d chrome
+```
+
+Para rodar no celular Android ligado no USB (com a depuração USB ativada), use `flutter run`. Para gerar o APK:
+
+```bash
+flutter build apk --release
+```
+
+Para usar só os dados do aparelho, sem o banco na nuvem (bom para testar e apresentar sem internet):
+
+```bash
+flutter run -d chrome --dart-define=SUPABASE_URL=
+```
+
+Testes automáticos (regras, Pix, PDF, Excel, sincronização com o Supabase e telas):
+
+```bash
+flutter test
+```
 
 ## O que o app faz
 
@@ -32,50 +61,49 @@ Não precisa instalar nada. Baixe o repositório e abra o `index.html` no navega
 
 | Item | O que usamos |
 |---|---|
-| Linguagens | HTML5, CSS3 e JavaScript puro (sem frameworks, sem build) |
-| Tipo de app | SPA + PWA instalável no Android, com modo offline (service worker) |
-| Banco de dados (hoje) | `localStorage` do navegador: os dados ficam no aparelho |
-| Banco de dados (nuvem) | Supabase (PostgreSQL gratuito), **opcional**: o código está pronto e liga ao preencher as chaves em `js/config.js` |
-| Servidor próprio | Não há: as regras rodam no navegador |
-| Hospedagem | GitHub Pages (e cópia no Netlify) |
-| Mapas e tour | Leaflet + OpenStreetMap, Pannellum e Street View |
+| Linguagem e framework | Dart + Flutter 3.50 (um código só para Android e web) |
+| Tipo de app | App Android nativo + site (PWA instalável, funciona sem internet) |
+| Banco de dados (aparelho) | `shared_preferences` (no site, fica no navegador) |
+| Banco de dados (nuvem) | Supabase (PostgreSQL gratuito), **ligado** ao projeto "Carwash" pelas chaves em `lib/config.dart` |
+| Servidor próprio | Não há: as regras rodam no app; o Supabase guarda os dados e confere as permissões |
+| Hospedagem | GitHub Pages, publicado pelo GitHub Actions |
+| Mapas e tour | flutter_map + OpenStreetMap, Google Street View e Pannellum |
+| PDF, Excel e Pix | Gerados pelo próprio app, sem bibliotecas (o QR Code usa o `qr_flutter`) |
 
-Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md) e [docs/BANCO-DE-DADOS.md](docs/BANCO-DE-DADOS.md). O esquema SQL proposto para o Supabase está em [docs/banco-de-dados.sql](docs/banco-de-dados.sql).
+Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md) e [docs/BANCO-DE-DADOS.md](docs/BANCO-DE-DADOS.md). O esquema SQL do Supabase está em [docs/banco-de-dados.sql](docs/banco-de-dados.sql).
 
 ## Senhas de demonstração
+
+Valem no modo só local (`--dart-define=SUPABASE_URL=`). Com o Supabase ligado, a equipe entra com as senhas criadas no Supabase (ver [docs/BANCO-DE-DADOS.md](docs/BANCO-DE-DADOS.md)).
 
 | Acesso | Senha |
 |---|---|
 | Administrador | `Admin@2026` |
 | Colaboradores | nome + `@2026` (ex.: `Eziel@2026`, `Guilherme@2026`, `Murilo@2026`, `Eduarda@2026`, `Lucas@2026`) |
 
-No painel admin, o botão "Carregar dados de demonstração" preenche o sistema com clientes e agendamentos de exemplo.
+No painel admin, o botão "Carregar dados de demonstração" preenche o sistema com clientes e agendamentos de exemplo (só no modo local).
 
 ## Estrutura
 
 ```
-index.html            estrutura da página (carrega o CSS e os scripts)
-codigo-fonte.html     mapa do código, com visualizador de cada arquivo
-manifest.webmanifest  app instalável no Android
-sw.js                 service worker (funciona sem internet)
-css/estilo.css        todo o visual (modo claro e escuro)
-js/                   programação, um arquivo por assunto
-  config.js           serviços, preços, unidades (endereço, mapa, fotos, 360°), horários, colaboradores, senhas e chave Pix
-  banco-local.js      dados guardados no navegador (localStorage)
-  banco-supabase.js   banco na nuvem (Supabase), opcional: login e sincronização
-  regras-de-negocio.js, telas-cliente.js, tela-colaborador.js,
-  telas-unidades.js   escolha do local, "Nossas unidades" e página de cada unidade
-  mapa-e-tour360.js   mapa (Leaflet + OpenStreetMap) e tour 360° (Pannellum)
-  painel-admin.js, painel-admin-telas.js, exportar-excel.js,
-  pix.js, comprovante-pdf.js, eventos.js, navegacao.js, app.js ...
-img/ icons/ logo/     logotipo e ícones
-docs/                 apresentação em PDF, arquitetura e banco de dados
-LEIA-ME.txt           explicação completa da estrutura
+pubspec.yaml            nome do app, versão, bibliotecas, imagens e fontes
+lib/                    o app (um arquivo por assunto — veja o LEIA-ME.txt)
+  main.dart             inicia o app e desenha a página (cabeçalho, tela, rodapé)
+  config.dart           serviços, preços, unidades (endereço, mapa, fotos, 360°), horários, colaboradores, senhas, Supabase e Pix
+  telas/                uma tela por arquivo: login, cadastro, início, veículos, serviços, unidades, horário,
+                        pagamento, confirmação, meus agendamentos, colaborador e painel admin
+test/                   testes automáticos
+assets/                 logotipos, ícones e fontes (Inter e JetBrains Mono, licença em assets/fonts/OFL.txt)
+android/                projeto Android (nome, ícone, permissões)
+web/                    página do site, manifesto do PWA e service worker (sw.js)
+docs/                   apresentação em PDF, arquitetura e banco de dados
+.github/workflows/      GitHub Actions: testes, APK e publicação do site
+LEIA-ME.txt             explicação completa da estrutura
 ```
 
 ## Observações
 
-- Por padrão, os dados ficam no navegador de cada aparelho (localStorage). Para compartilhar entre celulares, ligue o Supabase seguindo [docs/BANCO-DE-DADOS.md](docs/BANCO-DE-DADOS.md).
-- O Pix está em modo demonstração (chave fictícia). Para usar uma chave real, edite `PIX_KEY`, `PIX_NAME` e `PIX_CITY` em `js/config.js`.
-- **Unidades:** endereço, posição no mapa, fotos e foto 360° de cada unidade ficam em `UNIT_INFO`, em `js/config.js`. Sem fotos próprias, o app mostra fotos de lugares conhecidos perto da unidade (Wikipédia/Wikimedia Commons); sem foto 360°, o tour usa o Google Street View do endereço. O mapa, as fotos e o tour precisam de internet; sem conexão, o app mostra um aviso e o resto continua funcionando.
-- O QR Code usa a biblioteca de código aberto de Kazuhiko Arase (licença MIT). O mapa usa a biblioteca Leaflet com o mapa público do OpenStreetMap, e o tour 360° usa o Pannellum; as duas são carregadas da internet só quando a tela de locais abre. Todo o resto foi escrito para o projeto.
+- **Banco na nuvem ligado:** com as chaves do Supabase em `lib/config.dart`, todos os aparelhos compartilham os dados. Sem elas (ou com `--dart-define=SUPABASE_URL=`), os dados ficam só no aparelho.
+- O Pix está em modo demonstração (chave fictícia). Para usar uma chave real, edite `pixKey`, `pixName` e `pixCity` em `lib/config.dart`.
+- **Unidades:** endereço, posição no mapa, fotos e foto 360° de cada unidade ficam em `unidades`, em `lib/config.dart`. Sem fotos próprias, o app mostra fotos de lugares conhecidos perto da unidade (Wikipédia/Wikimedia Commons); sem foto 360°, o tour usa o Google Street View do endereço. O mapa, as fotos e o tour precisam de internet; sem conexão, o app mostra um aviso e o resto continua funcionando.
+- Mapa: OpenStreetMap (© colaboradores do OpenStreetMap). QR Code: `qr_flutter`. Fontes: Inter e JetBrains Mono (SIL Open Font License).

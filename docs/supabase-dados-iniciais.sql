@@ -1,6 +1,6 @@
 -- Dados iniciais do Carwash no Supabase: unidades, serviços e promoção da equipe.
--- Gerado a partir de js/config.js (UNIT_INFO e SERVICES). Rode DEPOIS de docs/banco-de-dados.sql.
--- Se mudar unidades ou serviços no config.js, atualize aqui também.
+-- Gerado a partir de lib/config.dart (unidades e servicos). Rode DEPOIS de docs/banco-de-dados.sql.
+-- Se mudar unidades ou serviços no lib/config.dart, atualize aqui também.
 
 insert into public.units (id, address, lat, lng, approx) values
   ('FMU Liberdade', 'Av. da Liberdade, 899 — Liberdade', -23.56054, -46.63813, false),
