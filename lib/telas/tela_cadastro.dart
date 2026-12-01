@@ -156,8 +156,14 @@ class _TelaCadastroState extends State<TelaCadastro> {
       if (!mounted) return;
       setState(() => _ocupado = false);
       if (me == null) {
-        _erros[r.code == 'exists' ? 'email' : 'terms'] = r.ok ? 'Não foi possível criar o perfil. Tente de novo.' : r.msg;
-        return _falha();
+        final msg = r.ok ? 'Não foi possível criar o perfil. Tente de novo.' : r.msg;
+        if (r.code == 'exists') {
+          _erros['email'] = msg;
+          return _falha();
+        }
+        // erro do servidor: a mensagem vai no aviso do formulário, sem culpar nenhum campo (nem as regras de uso)
+        setState(() => _formErr = msg);
+        return;
       }
       S.terms = null;
       startSession(me);

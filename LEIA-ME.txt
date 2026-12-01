@@ -72,11 +72,12 @@ ESTRUTURA DAS PASTAS
 
   test/ ..................... testes automáticos (regras, Pix, PDF, Excel, Supabase simulado e telas)
   assets/img/ ............... logotipos usados no app (claro/escuro) e no comprovante
-  assets/icons/, assets/logo/ ícones e logotipo em PNG (para slides e documentos)
+  assets/logo/ .............. logotipo em PNG (para slides e documentos)
   assets/fonts/ ............. fontes Inter e JetBrains Mono (licença em OFL.txt)
   android/ .................. projeto Android: nome "Carwash", ícone, tela de abertura e permissões
   web/ ...................... página do site, manifesto do app instalável e service worker (sw.js)
-  docs/ ..................... apresentação em PDF, arquitetura e banco de dados (SQL do Supabase)
+  docs/ ..................... apresentação em PDF, arquitetura e banco de dados; SQL do Supabase
+                              (banco-de-dados.sql, supabase-dados-iniciais.sql e supabase-conta-demo.sql)
   .github/workflows/ ........ GitHub Actions: testes, APK e publicação do site
 
 

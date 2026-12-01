@@ -6,10 +6,12 @@ Aplicativo Android e site para agendar lavagem de carros e motos nas unidades FM
 Trabalho escolar feito em **Flutter** (linguagem Dart): o mesmo código gera o app Android e o site.
 O visual, as telas e as regras são os mesmos da primeira versão (HTML, CSS e JavaScript), que continua no histórico do Git.
 
+> O código atual fica no branch **`main`** (o que o GitHub abre por padrão). Se a página mostrar pastas como `js/`, `css/` ou `icons/`, você está olhando um branch antigo: troque para `main` no seletor de branches.
+
 ## Ver o app
 
 - **Site (GitHub Pages):** https://labdogui.github.io/Carwash-Alpha/ (publicado sozinho pelo GitHub Actions a cada envio no branch `main`)
-- **APK do Android:** aba **Actions** do GitHub > última execução do *Flutter* > arquivo **carwash-android** (baixe, descompacte e instale o `app-release.apk`)
+- **APK do Android:** aba **Actions** do GitHub > última execução do *Flutter* que terminou com ✓ > no fim da página, em *Artifacts*, arquivo **carwash-android** (baixe, descompacte e instale o `app-release.apk`). É preciso estar logado no GitHub, e cada arquivo fica disponível por 90 dias (cada envio no `main` gera um novo)
 - **Código-fonte:** este repositório (há um link no rodapé da tela de login)
 - **Apresentação com todas as telas:** [docs/Carwash_Prototipo_Site_e_App.pdf](docs/Carwash_Prototipo_Site_e_App.pdf)
 
@@ -144,10 +146,12 @@ lib/                    o app (um arquivo por assunto — veja o LEIA-ME.txt)
   telas/                uma tela por arquivo: login, cadastro, início, veículos, serviços, unidades, horário,
                         pagamento, confirmação, meus agendamentos, colaborador e painel admin
 test/                   testes automáticos
-assets/                 logotipos, ícones e fontes (Inter e JetBrains Mono, licença em assets/fonts/OFL.txt)
-android/                projeto Android (nome, ícone, permissões)
-web/                    página do site, manifesto do PWA e service worker (sw.js)
-docs/                   apresentação em PDF, arquitetura e banco de dados
+assets/img/             logotipos usados no app (claro/escuro) e no comprovante em PDF
+assets/fonts/           fontes Inter e JetBrains Mono (licença em assets/fonts/OFL.txt)
+assets/logo/            logotipo em PNG, para slides e documentos
+android/                projeto Android (nome, ícone, tela de abertura, permissões)
+web/                    página do site, ícones, manifesto do PWA e service worker (sw.js)
+docs/                   apresentação em PDF, arquitetura, banco de dados e os SQL do Supabase
 .github/workflows/      GitHub Actions: testes, APK e publicação do site
 LEIA-ME.txt             explicação completa da estrutura
 ```
