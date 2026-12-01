@@ -90,9 +90,7 @@ O site publicado e o APK usam o **banco na nuvem (Supabase)**. O **modo só loca
 | **O que dá para fazer** | Agendar uma lavagem (serviço, unidade, dia e horário), pagar por Pix (simulado) ou no local, baixar o comprovante em PDF, acompanhar em "Meus agendamentos", reagendar, cancelar, pedir estorno, reclamar e usar o Fale conosco |
 | **Onde funciona** | Site publicado, APK e modo só local |
 
-Para testar com outro cliente, toque em **Criar Conta** e use um e-mail `@gmail.com` ou `@outlook.com` e uma senha forte (8 caracteres, com maiúscula, minúscula, número e símbolo, ex.: `Teste@2026`).
-
-> **Atenção (site publicado e APK):** hoje o Supabase pede para **confirmar o e-mail** antes de entrar. Por isso, no cadastro use um e-mail de verdade e abra a mensagem de confirmação, ou use a conta de demonstração. Para o cadastro entrar na hora (inclusive com e-mail inventado), desligue **Confirm email** no Supabase (passo 4 de [docs/BANCO-DE-DADOS.md](docs/BANCO-DE-DADOS.md)). No modo só local não há confirmação.
+Para testar com outro cliente, toque em **Criar Conta** e use um e-mail `@gmail.com` ou `@outlook.com` (pode ser inventado: não é preciso confirmar o e-mail) e uma senha forte (8 caracteres, com maiúscula, minúscula, número e símbolo, ex.: `Teste@2026`). A conta já entra na hora.
 
 ### Administrador
 
