@@ -229,6 +229,32 @@ void main() {
     });
   });
 
+  group('contas de demonstração', () {
+    test('a conta demo é criada no modo local, com um carro e a senha certa', () {
+      garantirContaDemo();
+      garantirContaDemo(); // não duplica
+      final demo = D.users.where((u) => u.email == demoEmail).toList();
+      expect(demo, hasLength(1));
+      expect(demo.single.hash, hashPw(demoEmail, demoSenha));
+      expect(D.vehicles.where((v) => v.userId == demo.single.id).single.plate, 'DEM2A26');
+      expect(plateRe.hasMatch('DEM2A26'), isTrue);
+    });
+    test('login aceita o e-mail da conta demo; cadastro continua só @gmail/@outlook', () {
+      expect(emailLoginRe.hasMatch(demoEmail), isTrue);
+      expect(emailLoginRe.hasMatch('ana@gmail.com'), isTrue);
+      expect(emailLoginRe.hasMatch('ana@yahoo.com'), isFalse);
+      expect(emailRe.hasMatch(demoEmail), isFalse);
+      expect(strongPass(demoSenha), isTrue);
+    });
+    test('clientes de exemplo entram com Demo@2026', () {
+      seedDemo();
+      final ana = D.users.firstWhere((u) => u.email == 'ana.lima.demo@gmail.com');
+      expect(ana.hash, hashPw('ana.lima.demo@gmail.com', demoSenhaExemplos));
+      expect(D.users.any((u) => u.email == 'camila.rocha.demo@outlook.com'), isTrue);
+      expect(D.users.any((u) => u.email == 'joao.pedro.alves.demo@gmail.com'), isTrue);
+    });
+  });
+
   test('configuração: 12 serviços, 9 unidades e 10 horários', () {
     expect(servicos, hasLength(12));
     expect(unidades, hasLength(9));

@@ -4,9 +4,17 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 
+import 'config.dart';
 import 'utilidades.dart';
 
+/// E-mail aceito no cadastro de clientes.
 final emailRe = RegExp(r'^[^\s@]+@(gmail\.com|outlook\.com|outlook\.com\.br)$', caseSensitive: false);
+
+/// E-mail aceito no login: o do cadastro e também o domínio da Carwash (conta de demonstração).
+final emailLoginRe = RegExp(
+  '^[^\\s@]+@(gmail\\.com|outlook\\.com|outlook\\.com\\.br|${RegExp.escape(staffDomain)})\$',
+  caseSensitive: false,
+);
 final _special = RegExp(r'''[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>/?~`]''');
 
 /// Requisitos da senha forte: [texto, teste].

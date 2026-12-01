@@ -74,14 +74,16 @@ Lista reservada para cartões de demonstração. Não guarda número completo.
 
 O código está em `lib/banco_supabase.dart` e liga quando `supabaseUrl` e `supabaseKey` estão preenchidos em `lib/config.dart` (já estão, com o projeto "Carwash"). Para compilar sem a nuvem: `--dart-define=SUPABASE_URL=`. Também dá para trocar o projeto na compilação, sem mexer no código: `--dart-define=SUPABASE_URL=... --dart-define=SUPABASE_KEY=...`.
 
-> **Situação (30/11/2026):** **ligado** ao projeto Supabase "Carwash" (`https://pyrjayhjxfbicireohfp.supabase.co`). O esquema e os dados iniciais (9 unidades, 12 serviços) já foram aplicados, e as regras de acesso foram testadas no banco real: cliente só vê o que é seu, não conclui a própria lavagem e não vira admin; horário duplicado é recusado; colaborador vê e atualiza todos; visitante sem login só lê unidades e serviços. Faltam os passos 4 e 5 (Confirm email e usuários da equipe), que são feitos no painel do Supabase, e depois a promoção da equipe (passo 6).
+> **Situação (30/11/2026):** **ligado** ao projeto Supabase "Carwash" (`https://pyrjayhjxfbicireohfp.supabase.co`). O esquema e os dados iniciais (9 unidades, 12 serviços) já foram aplicados, e as regras de acesso foram testadas no banco real: cliente só vê o que é seu, não conclui a própria lavagem e não vira admin; horário duplicado é recusado; colaborador vê e atualiza todos; visitante sem login só lê unidades e serviços. Todos os passos abaixo já foram feitos.
+>
+> **Atualização (01/12/2026):** a conta de cliente de demonstração `demo@carwash.app` (senha `Demo@2026`, com um carro) foi criada com [supabase-conta-demo.sql](supabase-conta-demo.sql). No mesmo dia foram criados os usuários da equipe (passos 5 e 6): `admin@carwash.app` com papel `admin` e `eziel`, `guilherme`, `murilo`, `eduarda` e `lucas@carwash.app` com papel `colaborador`, já confirmados. As senhas deles **não ficam no repositório** (ficam com o responsável pelo projeto) e podem ser trocadas em **Authentication > Users**. O **Confirm email** foi desligado (passo 4): quem se cadastra entra na hora.
 
 ### Como ligar (uns 10 minutos)
 
 1. Crie uma conta e um projeto grátis em https://supabase.com.
 2. **SQL Editor** > cole todo o conteúdo de [banco-de-dados.sql](banco-de-dados.sql) > **Run**.
 3. Cadastre as unidades e os serviços: depois do passo 5, cole [supabase-dados-iniciais.sql](supabase-dados-iniciais.sql) no SQL Editor e rode. Ele já traz as 9 unidades e os 12 serviços do `lib/config.dart` (pode rodar mais de uma vez). O arquivo também promove a equipe (passo 6), então rode-o **depois** de criar os usuários.
-4. **Authentication > Providers > Email**: desligue **Confirm email**. (Sem isso, o cadastro não devolve login na hora.)
+4. **Authentication > Sign In / Providers** (em versões antigas do painel: **Providers > Email**): desligue **Confirm email** e salve. (Sem isso, o cadastro não devolve login na hora.)
 5. **Authentication > Users > Add user**: crie os usuários da equipe, marcando "Auto Confirm User":
    - `admin@carwash.app`
    - `eziel@carwash.app`, `guilherme@carwash.app`, `murilo@carwash.app`, `eduarda@carwash.app`, `lucas@carwash.app`

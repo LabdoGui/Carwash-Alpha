@@ -92,11 +92,29 @@ COMO FUNCIONA (resumo para a apresentação)
     O mapa, as fotos e o tour 360° das unidades precisam de internet; sem conexão aparece um aviso.
 
 
-SENHAS DE DEMONSTRAÇÃO (modo só local: --dart-define=SUPABASE_URL=)
-  Administrador: Admin@2026
-  Colaboradores (escolhem o nome e digitam a senha = nome + @2026):
-    Eziel@2026   Guilherme@2026   Murilo@2026   Eduarda@2026   Lucas@2026
-  Com o Supabase ligado, a equipe usa as senhas criadas no Supabase (docs/BANCO-DE-DADOS.md).
+CONTAS E SENHAS DE DEMONSTRAÇÃO (tabelas completas no README.md)
+
+  CLIENTE DE DEMONSTRAÇÃO (funciona no site, no APK e no modo só local)
+    Onde: tela de login > "Usar a conta de demonstração" (ou digite os dados)
+    E-mail: demo@carwash.app        Senha: Demo@2026
+    Já vem com um carro: Onix prata, placa DEM2A26. Pode agendar, pagar (Pix simulado), cancelar etc.
+    Na nuvem ela foi criada com docs/supabase-conta-demo.sql; no modo só local o app cria sozinho.
+
+  ADMINISTRADOR (botão "Admin" com cadeado, no fim da tela de login)
+    Modo só local: senha Admin@2026
+    Na nuvem: conta admin@carwash.app no Supabase; a senha fica com o responsável (não está no repositório)
+
+  COLABORADORES (botão "Colaborador": escolhe o nome e digita a senha)
+    Modo só local:  Eziel@2026   Guilherme@2026   Murilo@2026   Eduarda@2026   Lucas@2026
+    Na nuvem: nome@carwash.app no Supabase; senhas com o responsável (não estão no repositório)
+
+  CLIENTES DE EXEMPLO (só no modo só local, depois de "Carregar dados de demonstração" no painel admin)
+    Senha de todos: Demo@2026
+    ana.lima.demo@gmail.com  bruno.carvalho.demo@gmail.com  camila.rocha.demo@outlook.com
+    diego.martins.demo@gmail.com  eduarda.nunes.demo@gmail.com  felipe.araujo.demo@outlook.com
+    gabriela.souza.demo@gmail.com  henrique.faria.demo@gmail.com  isabela.duarte.demo@outlook.com
+    joao.pedro.alves.demo@gmail.com
+    Códigos de lavagem para testar o colaborador: CW-D0001, CW-D0002...
 
 
 PUBLICAR O SITE (GitHub Pages)

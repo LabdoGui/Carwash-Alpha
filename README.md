@@ -72,16 +72,67 @@ flutter test
 
 Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md) e [docs/BANCO-DE-DADOS.md](docs/BANCO-DE-DADOS.md). O esquema SQL do Supabase está em [docs/banco-de-dados.sql](docs/banco-de-dados.sql).
 
-## Senhas de demonstração
+## Contas e senhas de demonstração
 
-Valem no modo só local (`--dart-define=SUPABASE_URL=`). Com o Supabase ligado, a equipe entra com as senhas criadas no Supabase (ver [docs/BANCO-DE-DADOS.md](docs/BANCO-DE-DADOS.md)).
+O app tem três tipos de acesso. O **cliente** entra pelos campos E-mail e Senha da tela de login. O **administrador** e os **colaboradores** entram pelos botões com cadeado no fim da tela de login (**Admin** e **Colaborador**).
 
-| Acesso | Senha |
+O site publicado e o APK usam o **banco na nuvem (Supabase)**. O **modo só local** guarda tudo no próprio aparelho: é o app rodado com `--dart-define=SUPABASE_URL=`, bom para apresentar sem internet.
+
+### Cliente de demonstração (pronto para usar)
+
+| | |
 |---|---|
-| Administrador | `Admin@2026` |
-| Colaboradores | nome + `@2026` (ex.: `Eziel@2026`, `Guilherme@2026`, `Murilo@2026`, `Eduarda@2026`, `Lucas@2026`) |
+| **Onde entrar** | Tela de login: toque em **Usar a conta de demonstração** (preenche e entra sozinho) ou digite os dados abaixo |
+| **E-mail** | `demo@carwash.app` |
+| **Senha** | `Demo@2026` |
+| **Nome no app** | Cliente Demonstração · celular (11) 99999-2026 |
+| **Já vem com** | Um carro cadastrado: **Onix** prata, hatch, placa **DEM2A26** |
+| **O que dá para fazer** | Agendar uma lavagem (serviço, unidade, dia e horário), pagar por Pix (simulado) ou no local, baixar o comprovante em PDF, acompanhar em "Meus agendamentos", reagendar, cancelar, pedir estorno, reclamar e usar o Fale conosco |
+| **Onde funciona** | Site publicado, APK e modo só local |
 
-No painel admin, o botão "Carregar dados de demonstração" preenche o sistema com clientes e agendamentos de exemplo (só no modo local).
+Para testar com outro cliente, toque em **Criar Conta** e use um e-mail `@gmail.com` ou `@outlook.com` (pode ser inventado: não é preciso confirmar o e-mail) e uma senha forte (8 caracteres, com maiúscula, minúscula, número e símbolo, ex.: `Teste@2026`). A conta já entra na hora.
+
+### Administrador
+
+| | |
+|---|---|
+| **Onde entrar** | Botão **Admin** (cadeado) na tela de login |
+| **Senha no modo só local** | `Admin@2026` |
+| **Na nuvem (site publicado e APK)** | Conta `admin@carwash.app` no Supabase (o app usa esse e-mail sozinho; você só digita a senha). A senha **não fica no repositório**, para ninguém de fora entrar no painel e ver os dados dos clientes: peça ao responsável pelo projeto |
+| **O que dá para fazer** | Ver os indicadores do dia, o pátio em tempo real e todos os agendamentos; mudar o status de qualquer lavagem; confirmar Pix; responder solicitações; ver clientes, colaboradores, lucros e problemas por unidade e por mês; exportar tudo para Excel; carregar/remover dados de demonstração (só no modo local) |
+
+### Colaboradores
+
+Entram pelo botão **Colaborador** (cadeado): escolhem o próprio nome na lista e digitam a senha. No site publicado e no APK, a senha é a da conta no Supabase, que fica com o responsável pelo projeto (não está no repositório).
+
+| Colaborador | Senha no modo só local | Conta na nuvem (Supabase) |
+|---|---|---|
+| Eziel | `Eziel@2026` | `eziel@carwash.app` (criada; senha com o responsável) |
+| Guilherme | `Guilherme@2026` | `guilherme@carwash.app` (criada; senha com o responsável) |
+| Murilo | `Murilo@2026` | `murilo@carwash.app` (criada; senha com o responsável) |
+| Eduarda | `Eduarda@2026` | `eduarda@carwash.app` (criada; senha com o responsável) |
+| Lucas | `Lucas@2026` | `lucas@carwash.app` (criada; senha com o responsável) |
+
+**O que dá para fazer:** digitar o código da lavagem (ex.: `CW-AB12C`, que o cliente recebe na confirmação), ver o pedido e os contatos do cliente, ligar ou abrir o WhatsApp dele, mudar o andamento (Iniciando → Em Lavagem → Concluído, ou Com Problema com a descrição), confirmar o Pix e baixar o comprovante.
+
+### Clientes de exemplo (só no modo só local)
+
+No painel do administrador, o botão **Carregar dados de demonstração** cria 10 clientes com veículos, cerca de 40 dias de agendamentos, problemas e solicitações. Todos entram com a senha **`Demo@2026`**:
+
+| Cliente | E-mail |
+|---|---|
+| Ana Lima | `ana.lima.demo@gmail.com` |
+| Bruno Carvalho (nome social: Bruna Carvalho) | `bruno.carvalho.demo@gmail.com` |
+| Camila Rocha | `camila.rocha.demo@outlook.com` |
+| Diego Martins | `diego.martins.demo@gmail.com` |
+| Eduarda Nunes | `eduarda.nunes.demo@gmail.com` |
+| Felipe Araújo | `felipe.araujo.demo@outlook.com` |
+| Gabriela Souza (nome social: Gabriel Souza) | `gabriela.souza.demo@gmail.com` |
+| Henrique Faria | `henrique.faria.demo@gmail.com` |
+| Isabela Duarte | `isabela.duarte.demo@outlook.com` |
+| João Pedro Alves | `joao.pedro.alves.demo@gmail.com` |
+
+Os códigos dessas lavagens começam com `CW-D` (ex.: `CW-D0001`) e servem para testar a área do colaborador. O botão **Remover dados de demonstração** apaga só esses dados de exemplo.
 
 ## Estrutura
 

@@ -169,6 +169,17 @@ const supabaseKey = String.fromEnvironment(
 ); /* chave pública */
 const staffDomain = 'carwash.app';
 
+/* ===== CONTA DE DEMONSTRAÇÃO (cliente) =====
+   Já existe no Supabase (docs/supabase-conta-demo.sql) e é criada sozinha no modo só local.
+   Na tela de login, "Usar a conta de demonstração" entra direto com ela. */
+const demoEmail = 'demo@carwash.app';
+const demoSenha = 'Demo@2026';
+const demoNome = 'Cliente Demonstração';
+const demoCelular = '(11) 99999-2026';
+
+/// Senha dos clientes de exemplo do botão "Carregar dados de demonstração" (modo só local).
+const demoSenhaExemplos = 'Demo@2026';
+
 const adminPass = 'Admin@2026';
 const List<String> staff = ['Eziel', 'Guilherme', 'Murilo', 'Eduarda', 'Lucas'];
 String staffPass(String n) => '$n@2026';

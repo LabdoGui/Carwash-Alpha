@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'banco_local.dart';
 import 'banco_supabase.dart';
+import 'dados_demonstracao.dart';
 import 'eventos.dart';
 import 'instalar.dart';
 import 'interface.dart';
@@ -39,6 +40,7 @@ void iniciar() {
   final sistema = WidgetsBinding.instance.platformDispatcher.platformBrightness;
   temaAtual.value = t == 'light' || t == 'dark' ? t! : (sistema == Brightness.dark ? 'dark' : 'light');
   D = loadDB();
+  garantirContaDemo();
   try {
     sbInit();
     final id = SB.on ? (SB.ses?.role == 'cliente' ? SB.ses?.uid : null) : prefs.getString('carwash.session');
