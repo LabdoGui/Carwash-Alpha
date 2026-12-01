@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <!-- Endereço base do app: o "flutter build web --base-href /Carwash-Alpha/" troca este valor. -->
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Carwash — Qualidade e Brilho Impecável para o seu Veículo</title>
+  <meta name="description" content="Carwash: agende a lavagem do seu carro ou moto em poucos toques.">
+  <meta name="theme-color" content="#F8FAFC">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Carwash">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    /* tela de abertura enquanto o app carrega (mesmas cores do app) */
+    html, body { margin: 0; height: 100%; background: #F8FAFC; }
+    @media (prefers-color-scheme: dark) { html, body { background: #0F172A; } }
+    #abrindo { position: fixed; inset: 0; display: grid; place-items: center; font: 600 14px system-ui, sans-serif; color: #475569; }
+    #abrindo img { width: 96px; height: 96px; border-radius: 22px; display: block; margin: 0 auto 14px; }
+  </style>
+  <script>
+    // "Instalar aplicativo no celular": guarda o aviso do navegador para o app mostrar o botão (lib/instalar_web.dart).
+    var carwashEvento = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      carwashEvento = e;
+      window.dispatchEvent(new Event('carwash-instalavel'));
+    });
+    window.addEventListener('appinstalled', function () {
+      carwashEvento = null;
+      window.dispatchEvent(new Event('carwash-instalavel'));
+    });
+    function carwashPodeInstalar() { return !!carwashEvento; }
+    function carwashInstalar() {
+      if (!carwashEvento) return Promise.resolve();
+      var e = carwashEvento;
+      carwashEvento = null;
+      e.prompt();
+      return e.userChoice.catch(function () {});
+    }
+  </script>
+</head>
+<body>
+  <div id="abrindo" aria-live="polite"><div><img src="icons/Icon-192.png" alt="">Carregando o Carwash…</div></div>
+  <noscript><p style="padding:24px">O Carwash precisa de JavaScript para funcionar.</p></noscript>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var a = document.getElementById('abrindo');
+      if (a) a.remove();
+    });
+    // funciona sem internet depois da primeira visita (web/sw.js)
+    if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && location.hostname !== 'localhost') {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    }
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

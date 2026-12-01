@@ -1,109 +1,128 @@
 CARWASH — Qualidade e Brilho Impecável para o seu Veículo
-Site + aplicativo Android (PWA) de agendamento de lavagem. Trabalho escolar, 100% gratuito.
-Feito com HTML, CSS e JavaScript puro (sem frameworks e sem servidor próprio).
+App Android + site de agendamento de lavagem. Trabalho escolar, 100% gratuito.
+Feito em Flutter (linguagem Dart): o mesmo código gera o app Android e o site.
+A primeira versão (HTML, CSS e JavaScript puro) continua no histórico do Git; esta versão tem as mesmas
+telas, o mesmo visual e as mesmas regras.
 
 
 COMO VER O CÓDIGO
-  - No site publicado: abra  https://labdogui.github.io/Carwash-Alpha/codigo-fonte.html
-    (também há o link "Ver o código-fonte do projeto" no rodapé da tela de login).
-    A página mostra todas as pastas e abre cada arquivo com o código e o número das linhas.
-  - No computador: descompacte o .zip e abra os arquivos com o VS Code ou o Bloco de Notas.
+  - No GitHub: https://github.com/labdogui/Carwash-Alpha (link "Ver o código-fonte do projeto" no rodapé do login).
+  - No computador: abra a pasta com o VS Code (com a extensão Flutter) ou o Android Studio.
+
+
+COMO RODAR
+  1. Instale o Flutter 3.50 ou mais novo: https://docs.flutter.dev/get-started/install
+  2. Na pasta do projeto:  flutter pub get
+  3. No navegador:         flutter run -d chrome
+     No celular (USB):     flutter run
+     Gerar o APK:          flutter build apk --release   (o arquivo fica em build/app/outputs/flutter-apk/)
+     Gerar o site:         flutter build web --release --no-web-resources-cdn
+  4. Só com os dados do aparelho (sem a nuvem):  acrescente  --dart-define=SUPABASE_URL=
+  5. Testes automáticos:   flutter test
+  O GitHub Actions faz os passos 3 e 5 sozinho a cada envio (aba Actions) e publica o site no GitHub Pages.
 
 
 ESTRUTURA DAS PASTAS
 
-carwash-site/
-  index.html ............... página principal: só a estrutura; carrega o visual (css) e os scripts (js)
-  codigo-fonte.html ........ página que mostra o código do projeto (para o professor)
-  manifest.webmanifest ..... transforma o site em aplicativo instalável (nome, cores, ícones)
-  sw.js .................... service worker: guarda os arquivos no celular para abrir sem internet
+  pubspec.yaml ............. nome e versão do app, bibliotecas usadas, imagens e fontes
+  analysis_options.yaml .... regras de estilo do código (flutter analyze)
   LEIA-ME.txt .............. este arquivo
 
-  css/
-    estilo.css ............. todo o visual: cores do modo claro/escuro, botões, cartões, telas, painel admin
+  lib/                       (o app; cada arquivo cuida de um assunto, como na versão web)
+    main.dart .............. inicia o app: lê os dados, o tema e o login; desenha cabeçalho + tela + rodapé;
+                             atualiza a tela sozinho; botão voltar do Android
+    config.dart ............ CONFIGURAÇÕES: serviços e preços, unidades, horários, colaboradores, senhas,
+                             banco na nuvem (Supabase) e CHAVE PIX
+    utilidades.dart ........ funções pequenas: datas, dinheiro em R$, ids, porcentagem
+    validacoes.dart ........ e-mail, senha forte, celular e placa Mercosul; senha embaralhada (SHA-256)
+    modelos.dart ........... os dados: cliente, veículo, agendamento (com histórico), reserva e solicitação
+    banco_local.dart ....... onde os dados ficam guardados no aparelho (D) e o estado da tela atual (S)
+    banco_supabase.dart .... banco na nuvem (Supabase): login e sincronização, só com HTTP
+    regras_de_negocio.dart . horários livres/ocupados, reserva de 15 min, criar agendamento, status, pagamentos
+    pix.dart ............... código Pix Copia e Cola (padrão do Banco Central, com CRC16)
+    comprovante_pdf.dart ... comprovante em PDF montado no próprio app, sem bibliotecas
+    exportar_excel.dart .... planilhas Excel (.xlsx) montadas no próprio app, sem bibliotecas
+    painel_admin.dart ...... cálculos do painel admin (indicadores, unidades, problemas, colaboradores)
+    dados_demonstracao.dart  clientes e agendamentos de exemplo para apresentar o painel
+    tema.dart .............. cores do modo claro/escuro (as mesmas do site antigo) e fontes
+    icones.dart ............ ícones (os mesmos desenhos SVG) e o logotipo
+    interface.dart ......... peças reaproveitadas: cartão, botões, campos, avisos, etapas, resumo, placa,
+                             cabeçalho (tema Claro/Escuro) e rodapé
+    navegacao.dart ......... troca de tela (go), redesenho (render), tema e avisos (toast)
+    eventos.dart ........... ações usadas em várias telas: entrar, sair, agendar, reagendar, equipe
+    janelas.dart ........... janelas por cima da tela: senha do admin, acesso do colaborador, reclamação,
+                             Fale conosco, estorno e cancelamento
+    mapa.dart .............. mapa das unidades (flutter_map + OpenStreetMap)
+    tour360*.dart .......... tour 360° (Street View ou foto 360°): iframe na web, WebView no celular
+    salvar_arquivo*.dart ... entrega PDF/Excel: na web baixa; no celular abre "compartilhar/salvar"
+    instalar*.dart ......... botão "Instalar aplicativo no celular" do site
+    telas/
+      tela_login.dart ............ TELA 01A — login e acessos da equipe
+      tela_cadastro.dart ......... TELA 01B — cadastro com nome social e regras de uso
+      tela_inicio.dart ........... TELA 02  — início do cliente
+      tela_veiculos.dart ......... TELA 02A/02B — garagem e cadastro de veículos
+      tela_meus_agendamentos.dart  TELA 02C — meus agendamentos
+      tela_servicos.dart ......... TELA 03  — serviços e "Algo a dizer?"
+      tela_unidades.dart ......... TELA 04/04B — escolha do local, "Nossas unidades", mapa, fotos e tour 360°
+      tela_horario.dart .......... TELA 05  — dia e horário (também reagendar)
+      tela_pagamento.dart ........ TELA 06/06A — finalizar, colaborador de preferência, Pix
+      tela_confirmacao.dart ...... TELA 07  — agendamento confirmado
+      tela_colaborador.dart ...... área do colaborador
+      tela_admin.dart ............ painel administrativo e exportação para Excel
 
-  js/                        (carregados nesta ordem; app.js sempre por último)
-    tema.js ................ aplica o modo claro/escuro antes de a página aparecer
-    qrcode.js .............. biblioteca de QR Code (código aberto, licença MIT, Kazuhiko Arase)
-    utilidades.js .......... funções pequenas: datas, dinheiro em R$, ids
-    icones-e-logotipo.js ... ícones (SVG) e o logotipo nas telas
-    logo-comprovante.js .... logotipo do comprovante em PDF (guardado como texto base64)
-    config.js .............. CONFIGURAÇÕES: serviços e preços, unidades, horários, colaboradores, senhas, CHAVE PIX
-    banco-local.js ......... onde os dados ficam guardados (localStorage) e o estado da tela
-    banco-supabase.js ...... banco na nuvem (Supabase): login e sincronização; só liga com as chaves em config.js
-    validacoes.js .......... e-mail, senha forte, celular e placa Mercosul
-    interface.js ........... campos, avisos, cabeçalho, etapas, botão Voltar, rodapé
-    regras-de-negocio.js ... horários livres/ocupados, reserva de 15 min, criar agendamento, status, pagamentos
-    pix.js ................. código Pix Copia e Cola (padrão do Banco Central) e QR Code
-    comprovante-pdf.js ..... comprovante em PDF montado no próprio navegador
-    telas-cliente.js ....... telas do cliente (login, cadastro e termos, início, veículos, Meus agendamentos,
-                             serviços, horário, pagamento, confirmação)
-    telas-unidades.js ...... escolha do local (mapa + lista), "Nossas unidades" e a página de cada unidade
-                             (mapa, fotos da região e tour 360°)
-    tela-colaborador.js .... área do colaborador (código da lavagem e andamento)
-    painel-admin.js ........ cálculos do painel admin (indicadores, unidades, problemas, colaboradores)
-    exportar-excel.js ...... gera as planilhas Excel (.xlsx) sem bibliotecas
-    painel-admin-telas.js .. monta a tela do painel admin
-    janelas.js ............. janelas por cima da tela (senhas, reclamação, cancelamento, foto ampliada)
-    mapa-e-tour360.js ...... mapa das unidades (Leaflet + OpenStreetMap) e tour 360° (Pannellum);
-                             essas bibliotecas vêm da internet e só carregam na tela de locais
-    navegacao.js ........... desenha a tela atual e troca de tela
-    eventos.js ............. o que acontece em cada toque e em cada formulário
-    dados-demonstracao.js .. clientes e agendamentos de exemplo para apresentar o painel
-    app.js ................. inicia o app (instalação, modo offline, primeira tela)
-
-  img/ ..................... logotipos usados no app (claro/escuro) e no comprovante
-  icons/ ................... ícones do aplicativo instalado no celular
-  logo/ .................... logotipo em PNG (para slides e documentos)
-  docs/
-    Carwash_Prototipo_Site_e_App.pdf ... apresentação com todas as telas
+  test/ ..................... testes automáticos (regras, Pix, PDF, Excel, Supabase simulado e telas)
+  assets/img/ ............... logotipos usados no app (claro/escuro) e no comprovante
+  assets/icons/, assets/logo/ ícones e logotipo em PNG (para slides e documentos)
+  assets/fonts/ ............. fontes Inter e JetBrains Mono (licença em OFL.txt)
+  android/ .................. projeto Android: nome "Carwash", ícone, tela de abertura e permissões
+  web/ ...................... página do site, manifesto do app instalável e service worker (sw.js)
+  docs/ ..................... apresentação em PDF, arquitetura e banco de dados (SQL do Supabase)
+  .github/workflows/ ........ GitHub Actions: testes, APK e publicação do site
 
 
 COMO FUNCIONA (resumo para a apresentação)
-  - É um site de uma página só (SPA): o index.html fica fixo e o JavaScript troca o conteúdo da tela.
-  - Os dados (cadastros, veículos, agendamentos, solicitações) ficam no navegador de quem usa (localStorage).
-    Por isso o admin vê só o que foi feito no mesmo aparelho. Para compartilhar entre aparelhos, o app já sabe
-    usar o banco gratuito Supabase: é só preencher SUPABASE_URL e SUPABASE_KEY em js/config.js (ver docs/BANCO-DE-DADOS.md).
-  - A senha do cliente é guardada embaralhada (SHA-256), nunca em texto.
+  - O app tem uma tela de cada vez (S.screen). Um toque muda os dados (D) ou a tela (S) e chama render(),
+    que redesenha a tela atual — o mesmo modelo da versão web.
+  - Os dados (cadastros, veículos, agendamentos, solicitações) ficam guardados no aparelho e, com o Supabase
+    ligado (padrão), são enviados para a nuvem e compartilhados entre os aparelhos a cada 10 segundos.
+  - A senha do cliente: no modo local é guardada embaralhada (SHA-256); na nuvem, quem guarda é o Supabase.
   - O Pix segue o padrão BR Code do Banco Central (com código de verificação CRC16).
   - O comprovante em PDF e as planilhas Excel são montados pelo próprio app, sem bibliotecas prontas.
-  - Funciona sem internet depois da primeira visita e pode ser instalado no Android (PWA).
+  - O site funciona sem internet depois da primeira visita e pode ser instalado no Android.
     O mapa, as fotos e o tour 360° das unidades precisam de internet; sem conexão aparece um aviso.
 
 
-SENHAS DE DEMONSTRAÇÃO
+SENHAS DE DEMONSTRAÇÃO (modo só local: --dart-define=SUPABASE_URL=)
   Administrador: Admin@2026
   Colaboradores (escolhem o nome e digitam a senha = nome + @2026):
     Eziel@2026   Guilherme@2026   Murilo@2026   Eduarda@2026   Lucas@2026
-  (ficam escritas em js/config.js; é normal em protótipo de trabalho)
+  Com o Supabase ligado, a equipe usa as senhas criadas no Supabase (docs/BANCO-DE-DADOS.md).
 
 
-PUBLICAR OU ATUALIZAR DE GRAÇA (Netlify)
-  1. Descompacte o .zip. Vai aparecer a pasta "carwash-site".
-  2. Primeira vez: abra https://app.netlify.com/drop e arraste a pasta carwash-site.
-     Site já publicado: abra o site no Netlify > aba "Deploys" > arraste a pasta inteira. O endereço continua o mesmo.
-  3. Trocar o nome do endereço: "Site configuration" > "Change site name".
-  4. No Android: abra o link no Chrome e toque em "Instalar aplicativo no celular".
-     Se o celular mostrar a versão antiga, feche e abra o app duas vezes.
+PUBLICAR O SITE (GitHub Pages)
+  1. No GitHub: Settings > Pages > Build and deployment > Source = "GitHub Actions" (só uma vez).
+  2. Envie (merge) as mudanças para o branch main. O GitHub Actions testa, gera o site e publica em
+     https://labdogui.github.io/Carwash-Alpha/
+  3. No Android: abra o link no Chrome e toque em "Instalar aplicativo no celular".
 
 
 CONFIGURAR AS UNIDADES (MAPA, FOTOS E TOUR 360°)
-  1. Abra js/config.js e procure:  CONFIGURE AQUI OS LOCAIS
+  1. Abra lib/config.dart e procure:  CONFIGURE AQUI OS LOCAIS
   2. Em cada unidade dá para mudar:
        addr ..... endereço mostrado no app
        lat, lng . posição no mapa (no Google Maps, clique com o botão direito no local e copie as coordenadas)
        approx ... true enquanto o endereço não estiver confirmado (o app avisa "localização aproximada")
-       photos ... fotos da unidade, ex.: ['fotos/liberdade-1.jpg', 'fotos/liberdade-2.jpg']
-                  (sem fotos, o app mostra lugares conhecidos perto da unidade, com fotos da Wikipédia)
-       pano ..... foto 360° da unidade (proporção 2:1), ex.: 'fotos/liberdade-360.jpg'
-                  (sem foto 360°, o tour usa o Google Street View do endereço)
-  3. Coloque as fotos numa pasta "fotos" dentro do site, troque a versão em sw.js e publique de novo.
+       photos ... fotos da unidade, ex.: [FotoUnidade('assets/fotos/liberdade-1.jpg')]
+                  (coloque a pasta assets/fotos/ também no pubspec.yaml, em "assets:")
+                  sem fotos, o app mostra lugares conhecidos perto da unidade, com fotos da Wikipédia
+       pano ..... foto 360° da unidade (proporção 2:1, num endereço https), ex.: [Cena360('Recepção', 'https://...jpg')]
+                  sem foto 360°, o tour usa o Google Street View do endereço
+
 
 COLOCAR A SUA CHAVE PIX
-  1. Abra js/config.js e procure:  CONFIGURE AQUI O SEU PIX
-  2. Troque:  const PIX_KEY='SUA-CHAVE', PIX_NAME='SEU NOME', PIX_CITY='SUA CIDADE';
+  1. Abra lib/config.dart e procure:  CONFIGURE AQUI O SEU PIX
+  2. Troque pixKey, pixName e pixCity.
      Nome: até 25 letras, MAIÚSCULAS, sem acento. Cidade: até 15 letras, MAIÚSCULAS, sem acento. Mantenha as aspas.
-  3. Em sw.js troque a versão (ex.: carwash-v6 para carwash-v7) e publique a pasta de novo.
   Enquanto a chave não for trocada, o Pix é simulado (modo demonstração).
   O app não sabe sozinho que o Pix chegou: o admin ou o colaborador confere no banco e toca em "Confirmar Pix".
   Dica: use uma chave aleatória para não expor CPF ou celular.
