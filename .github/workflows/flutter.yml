@@ -41,6 +41,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21' # o lint do Android (plugins como o webview_flutter) precisa do Java 21
+          cache: gradle # guarda as bibliotecas do Android entre execuções (menos downloads)
       - uses: subosito/flutter-action@v2
         with:
           channel: stable

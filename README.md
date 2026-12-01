@@ -100,20 +100,20 @@ Para testar com outro cliente, toque em **Criar Conta** e use um e-mail `@gmail.
 |---|---|
 | **Onde entrar** | Botão **Admin** (cadeado) na tela de login |
 | **Senha no modo só local** | `Admin@2026` |
-| **Na nuvem (site publicado e APK)** | Conta `admin@carwash.app` no Supabase, com a senha definida lá. **Ainda não foi criada:** veja o passo 5 em [docs/BANCO-DE-DADOS.md](docs/BANCO-DE-DADOS.md) |
+| **Na nuvem (site publicado e APK)** | Conta `admin@carwash.app` no Supabase (o app usa esse e-mail sozinho; você só digita a senha). A senha **não fica no repositório**, para ninguém de fora entrar no painel e ver os dados dos clientes: peça ao responsável pelo projeto |
 | **O que dá para fazer** | Ver os indicadores do dia, o pátio em tempo real e todos os agendamentos; mudar o status de qualquer lavagem; confirmar Pix; responder solicitações; ver clientes, colaboradores, lucros e problemas por unidade e por mês; exportar tudo para Excel; carregar/remover dados de demonstração (só no modo local) |
 
 ### Colaboradores
 
-Entram pelo botão **Colaborador** (cadeado): escolhem o próprio nome na lista e digitam a senha.
+Entram pelo botão **Colaborador** (cadeado): escolhem o próprio nome na lista e digitam a senha. No site publicado e no APK, a senha é a da conta no Supabase, que fica com o responsável pelo projeto (não está no repositório).
 
 | Colaborador | Senha no modo só local | Conta na nuvem (Supabase) |
 |---|---|---|
-| Eziel | `Eziel@2026` | `eziel@carwash.app` (ainda não criada) |
-| Guilherme | `Guilherme@2026` | `guilherme@carwash.app` (ainda não criada) |
-| Murilo | `Murilo@2026` | `murilo@carwash.app` (ainda não criada) |
-| Eduarda | `Eduarda@2026` | `eduarda@carwash.app` (ainda não criada) |
-| Lucas | `Lucas@2026` | `lucas@carwash.app` (ainda não criada) |
+| Eziel | `Eziel@2026` | `eziel@carwash.app` (criada; senha com o responsável) |
+| Guilherme | `Guilherme@2026` | `guilherme@carwash.app` (criada; senha com o responsável) |
+| Murilo | `Murilo@2026` | `murilo@carwash.app` (criada; senha com o responsável) |
+| Eduarda | `Eduarda@2026` | `eduarda@carwash.app` (criada; senha com o responsável) |
+| Lucas | `Lucas@2026` | `lucas@carwash.app` (criada; senha com o responsável) |
 
 **O que dá para fazer:** digitar o código da lavagem (ex.: `CW-AB12C`, que o cliente recebe na confirmação), ver o pedido e os contatos do cliente, ligar ou abrir o WhatsApp dele, mudar o andamento (Iniciando → Em Lavagem → Concluído, ou Com Problema com a descrição), confirmar o Pix e baixar o comprovante.
 
